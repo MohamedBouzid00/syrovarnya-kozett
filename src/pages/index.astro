@@ -32,8 +32,8 @@ const blogPosts = (await getCollection('blog')).sort((a, b) => a.data.orden - b.
           </div>
         </a>
         <div class="flex flex-wrap items-center gap-3 sm:gap-5 text-sm">
-          <a href="#produktsiya" class="text-cream/85 hover:text-parchment">Лавка</a>
-          <a href="#vizity" class="text-cream/85 hover:text-parchment">Визиты</a>
+          <a href={`${base}/katalog/`} class="text-cream/85 hover:text-parchment">Лавка</a>
+          <a href={`${base}/vizity/`} class="text-cream/85 hover:text-parchment">Визиты</a>
           <a href={`${base}/nasha-ferma/`} class="text-cream/85 hover:text-parchment">Наша ферма</a>
           <a href={`${base}/retsepty/`} class="text-cream/85 hover:text-parchment">Рецепты</a>
           <a href={`${base}/instrumenty/`} class="text-cream/85 hover:text-parchment">Калькуляторы</a>
@@ -47,8 +47,8 @@ const blogPosts = (await getCollection('blog')).sort((a, b) => a.data.orden - b.
           <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-parchment leading-[1.1]">Настоящий ремесленный сыр, мёд и тёплые встречи на природе</h1>
           <p class="text-base sm:text-lg text-cream/85 max-w-xl">Варим сыры и сбиваем масло из молока наших нубийских и камерунских коз, собираем липецкий мёд и приглашаем познакомиться с животными.</p>
           <div class="flex flex-wrap gap-3 pt-2">
-            <a href="#produktsiya" class="bg-amber hover:bg-amber-dark text-white font-medium px-6 py-3.5 rounded-xl">Выбрать продукты</a>
-            <a href="#vizity" class="bg-forest hover:bg-forest-light text-white font-medium px-6 py-3.5 rounded-xl">Записаться на визит</a>
+            <a href={`${base}/katalog/`} class="bg-amber hover:bg-amber-dark text-white font-medium px-6 py-3.5 rounded-xl">Выбрать продукты</a>
+            <a href={`${base}/vizity/`} class="bg-forest hover:bg-forest-light text-white font-medium px-6 py-3.5 rounded-xl">Записаться на визит</a>
           </div>
         </div>
         <div class="lg:col-span-5 flex justify-center">
@@ -69,9 +69,14 @@ const blogPosts = (await getCollection('blog')).sort((a, b) => a.data.orden - b.
         <h2 class="text-3xl sm:text-4xl font-bold text-bark mt-1">Лавка Сыроварни Козетт</h2>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {productos.map((prod) => (
+        {productos.slice(0, 2).map((prod) => (
           <ProductCard {...prod.data} body={prod.body || ''} />
         ))}
+      </div>
+      <div class="mt-8 text-center">
+        <a href={`${base}/katalog/`} class="inline-flex items-center gap-2 bg-bark hover:bg-chernozem text-parchment font-medium text-sm px-6 py-3.5 rounded-xl transition-colors shadow-xs">
+          Смотреть весь каталог ({productos.length}) →
+        </a>
       </div>
     </section>
 
@@ -81,7 +86,7 @@ const blogPosts = (await getCollection('blog')).sort((a, b) => a.data.orden - b.
         <h2 class="text-3xl sm:text-4xl font-bold text-bark mt-1">В гости на ферму в Липецкой области</h2>
       </div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {visitas.map((visita) => (
+        {visitas.slice(0, 2).map((visita) => (
           <VisitCard {...visita.data} body={visita.body || ''} />
         ))}
       </div>

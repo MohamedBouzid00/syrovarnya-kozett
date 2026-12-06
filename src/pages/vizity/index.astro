@@ -1,0 +1,47 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import VisitCard from '../../components/board/VisitCard.astro';
+import OrderModal from '../../components/contact/OrderModal.astro';
+import { ArrowLeft, HeartHandshake, ShieldCheck, MapPin } from 'lucide-astro';
+
+const base = import.meta.env.BASE_URL;
+const visitas = (await getCollection('visitas')).sort((a, b) => a.data.orden - b.data.orden);
+---
+
+<BaseLayout title="Визиты и экскурсии на ферму — Сыроварня Козетт">
+  <header class="bg-bark text-cream py-10 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto">
+      <a href={`${base}/`} class="inline-flex items-center gap-2 text-sm text-parchment hover:text-amber">
+        <ArrowLeft class="w-4 h-4" /> На главную фермы
+      </a>
+      <span class="block text-xs font-semibold uppercase tracking-widest text-amber mt-6">Агротуризм в Липецкой области</span>
+      <h1 class="text-3xl sm:text-5xl font-bold text-parchment mt-2">Все форматы визитов на ферму</h1>
+      <p class="text-sm sm:text-base text-cream/85 max-w-2xl mt-3">Общение с камерунскими мини-козами, экскурсии по хозяйству и дегустации ремесленных сыров.</p>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {visitas.map((visita) => (
+        <VisitCard {...visita.data} body={visita.body || ''} />
+      ))}
+    </div>
+
+    <div class="mt-8 bg-sand border border-bark/10 rounded-2xl p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="flex items-start gap-3">
+        <HeartHandshake class="w-6 h-6 text-forest shrink-0 mt-0.5" />
+        <div><h4 class="font-sans font-semibold text-sm text-bark">Бережное отношение</h4><p class="text-xs text-stone mt-1">Козочки ласковые, любят спокойные движения без резкого шума.</p></div>
+      </div>
+      <div class="flex items-start gap-3">
+        <ShieldCheck class="w-6 h-6 text-amber-dark shrink-0 mt-0.5" />
+        <div><h4 class="font-sans font-semibold text-sm text-bark">Только фермерский корм</h4><p class="text-xs text-stone mt-1">Хлеб и сладости животным нельзя — мы выдадим полезное угощение на месте.</p></div>
+      </div>
+      <div class="flex items-start gap-3">
+        <MapPin class="w-6 h-6 text-forest shrink-0 mt-0.5" />
+        <div><h4 class="font-sans font-semibold text-sm text-bark">Визиты по договорённости</h4><p class="text-xs text-stone mt-1">Напишите в MAX или WhatsApp, чтобы выбрать удобное время.</p></div>
+      </div>
+    </div>
+  </main>
+  <OrderModal />
+</BaseLayout>

@@ -1,0 +1,62 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/board/ProductCard.astro';
+import OrderModal from '../../components/contact/OrderModal.astro';
+import { ArrowLeft } from 'lucide-astro';
+
+const base = import.meta.env.BASE_URL;
+const productos = (await getCollection('productos')).sort((a, b) => a.data.orden - b.data.orden);
+const categorias = ['Сыры и масло', 'Мёд и пасека', 'Фермерский двор'];
+---
+
+<BaseLayout title="Каталог фермерских продуктов — Сыроварня Козетт">
+  <header class="bg-bark text-cream py-10 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto">
+      <a href={`${base}/`} class="inline-flex items-center gap-2 text-sm text-parchment hover:text-amber">
+        <ArrowLeft class="w-4 h-4" /> На главную фермы
+      </a>
+      <span class="block text-xs font-semibold uppercase tracking-widest text-amber mt-6">Прямо с хутора • Без посредников</span>
+      <h1 class="text-3xl sm:text-5xl font-bold text-parchment mt-2">Вся продукция Сыроварни Козетт</h1>
+      <p class="text-sm sm:text-base text-cream/85 max-w-2xl mt-3">Ремесленные сыры, домашнее масло, мёд с пасеки Бакфаст и сезонные продукты с огорода.</p>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-10">
+    <div class="flex flex-wrap gap-2 mb-8">
+      <button type="button" data-cat="all" class="cat-btn bg-bark text-parchment text-sm font-medium px-4 py-2 rounded-xl cursor-pointer">
+        Все продукты ({productos.length})
+      </button>
+      {categorias.map((c) => (
+        <button type="button" data-cat={c} class="cat-btn bg-sand hover:bg-bark/10 text-bark text-sm font-medium px-4 py-2 rounded-xl border border-bark/10 cursor-pointer">
+          {c}
+        </button>
+      ))}
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {productos.map((prod) => (
+        <div data-prod-cat={prod.data.categoria} class="prod-wrap flex">
+          <ProductCard {...prod.data} body={prod.body || ''} />
+        </div>
+      ))}
+    </div>
+  </main>
+  <OrderModal />
+</BaseLayout>
+
+<script>
+  const btns = document.querySelectorAll('.cat-btn');
+  const cards = document.querySelectorAll('.prod-wrap');
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.getAttribute('data-cat');
+      btns.forEach((b) => { b.classList.remove('bg-bark', 'text-parchment'); b.classList.add('bg-sand', 'text-bark'); });
+      btn.classList.remove('bg-sand', 'text-bark'); btn.classList.add('bg-bark', 'text-parchment');
+      cards.forEach((c) => {
+        const el = c as HTMLElement;
+        el.style.display = (cat === 'all' || el.getAttribute('data-prod-cat') === cat) ? 'flex' : 'none';
+      });
+    });
+  });
+</script>
