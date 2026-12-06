@@ -9,6 +9,7 @@ import FaqSection from '../components/board/FaqSection.astro';
 import BlogPreview from '../components/board/BlogPreview.astro';
 import SeasonCalendar from '../components/board/SeasonCalendar.astro';
 import OrderModal from '../components/contact/OrderModal.astro';
+import Navbar from '../components/ui/Navbar.astro';
 import { FARM_CONFIG } from '../data/farm-config';
 import { MapPin, HeartHandshake, ShieldCheck } from 'lucide-astro';
 
@@ -23,24 +24,7 @@ const blogPosts = (await getCollection('blog')).sort((a, b) => a.data.orden - b.
 <BaseLayout>
   <header class="bg-bark text-cream pt-8 pb-20 px-4 sm:px-6">
     <div class="max-w-6xl mx-auto">
-      <nav class="flex flex-wrap items-center justify-between gap-4 pb-8 border-b border-parchment/15">
-        <a href={base} class="flex items-center gap-3">
-          <img src={`${base}/images/logo/logo-kozett.png`} alt="Сыроварня Козетт" class="w-14 h-14 rounded-xl object-cover border border-parchment/30" />
-          <div>
-            <span class="font-artisan text-xl sm:text-2xl font-bold text-parchment block leading-none">Сыроварня Козетт</span>
-            <span class="text-xs text-cream/70 flex items-center gap-1 mt-1"><MapPin class="w-3 h-3 text-amber" /> Липецкая область</span>
-          </div>
-        </a>
-        <div class="flex flex-wrap items-center gap-3 sm:gap-5 text-sm">
-          <a href={`${base}/katalog/`} class="text-cream/85 hover:text-parchment">Лавка</a>
-          <a href={`${base}/vizity/`} class="text-cream/85 hover:text-parchment">Визиты</a>
-          <a href={`${base}/nasha-ferma/`} class="text-cream/85 hover:text-parchment">Наша ферма</a>
-          <a href={`${base}/retsepty/`} class="text-cream/85 hover:text-parchment">Рецепты</a>
-          <a href={`${base}/instrumenty/`} class="text-cream/85 hover:text-parchment">Калькуляторы</a>
-          <a href="#blog" class="text-cream/85 hover:text-parchment">Блог</a>
-          <button type="button" data-order-item="Общий вопрос" class="open-order-modal bg-amber hover:bg-amber-dark text-white font-medium px-4 py-2 rounded-xl cursor-pointer">Связаться</button>
-        </div>
-      </nav>
+      <Navbar />
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-10">
         <div class="lg:col-span-7 space-y-5">
           <span class="inline-block text-xs font-semibold uppercase tracking-widest text-amber bg-amber/15 px-3 py-1 rounded-full">Семейная эко-ферма и сыроварня</span>
