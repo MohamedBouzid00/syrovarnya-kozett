@@ -1,0 +1,26 @@
+---
+import { Clock, Users, Check, CalendarHeart } from 'lucide-astro';
+const { title, duracion, idealPara, precio, incluye, destacado, body } = Astro.props;
+---
+<article class="bg-forest text-cream rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-md">
+  <div>
+    <div class="flex flex-wrap items-center gap-3 text-xs text-parchment mb-4">
+      <span class="inline-flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-full"><Clock class="w-3.5 h-3.5" /> {duracion}</span>
+      <span class="inline-flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-full"><Users class="w-3.5 h-3.5" /> {idealPara}</span>
+    </div>
+    <h3 class="text-2xl sm:text-3xl font-bold text-white mb-3">{title}</h3>
+    <p class="text-sm text-cream/90 mb-5">{body}</p>
+    <ul class="space-y-2 mb-6">
+      {incluye.map((punto) => (
+        <li class="flex items-start gap-2.5 text-sm text-cream/95"><Check class="w-4 h-4 text-amber shrink-0 mt-0.5" /><span>{punto}</span></li>
+      ))}
+    </ul>
+    <div class="bg-bark/40 border border-parchment/20 rounded-xl p-3.5 text-xs text-parchment mb-6">{destacado}</div>
+  </div>
+  <div class="pt-4 border-t border-white/15 flex items-center justify-between gap-4">
+    <div><span class="text-xs text-parchment/80 block">Стоимость визита</span><span class="text-xl font-bold text-white">{precio}</span></div>
+    <button type="button" data-order-item={`Визит: ${title}`} class="open-order-modal inline-flex items-center gap-2 bg-amber hover:bg-amber-dark text-white font-medium text-sm px-5 py-3 rounded-xl cursor-pointer">
+      <CalendarHeart class="w-4 h-4" /><span>Записаться</span>
+    </button>
+  </div>
+</article>

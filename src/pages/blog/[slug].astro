@@ -1,0 +1,42 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ArrowLeft } from 'lucide-astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title={`${post.data.title} — Сыроварня Козетт`} description={post.data.excerpt}>
+  <header class="bg-bark text-cream py-8 px-4 sm:px-6">
+    <div class="max-w-3xl mx-auto">
+      <a href={`${base}/#blog`} class="inline-flex items-center gap-2 text-sm text-parchment hover:text-amber transition-colors">
+        <ArrowLeft class="w-4 h-4" />
+        <span>Вернуться на главную</span>
+      </a>
+      {post.data.part && (
+        <span class="block text-xs font-semibold uppercase tracking-wider text-amber mt-6">
+          {post.data.part}
+        </span>
+      )}
+      <h1 class="text-3xl sm:text-5xl font-bold text-parchment mt-2 leading-tight">
+        {post.data.title}
+      </h1>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-3xl mx-auto px-4 sm:px-6 py-12">
+    <article class="space-y-4 text-base text-chernozem leading-relaxed [&_h3]:text-2xl [&_h3]:font-bold [&_h3]:text-bark [&_h3]:mt-8 [&_h3]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_strong]:text-bark">
+      <Content />
+    </article>
+  </main>
+</BaseLayout>

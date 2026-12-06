@@ -1,0 +1,66 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import OrderModal from '../../components/contact/OrderModal.astro';
+import { ArrowLeft, Clock, Users, Sprout, ShoppingBag } from 'lucide-astro';
+
+export async function getStaticPaths() {
+  const recetas = await getCollection('recetas');
+  return recetas.map((receta) => ({
+    params: { slug: receta.id },
+    props: { receta },
+  }));
+}
+
+const { receta } = Astro.props;
+const { Content } = await render(receta);
+const base = import.meta.env.BASE_URL;
+const listaPedido = receta.data.ingredientesGranja.join(', ');
+---
+
+<BaseLayout title={`${receta.data.title} — Рецепты Сыроварни Козетт`} description={receta.data.excerpt}>
+  <header class="bg-bark text-cream py-8 px-4 sm:px-6">
+    <div class="max-w-3xl mx-auto">
+      <a href={`${base}/retsepty/`} class="inline-flex items-center gap-2 text-sm text-parchment hover:text-amber">
+        <ArrowLeft class="w-4 h-4" /> Все рецепты
+      </a>
+      <div class="flex flex-wrap gap-4 text-xs text-parchment/85 mt-6">
+        <span class="inline-flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-full"><Clock class="w-3.5 h-3.5" /> {receta.data.tiempo}</span>
+        <span class="inline-flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-full"><Users class="w-3.5 h-3.5" /> {receta.data.porciones}</span>
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-bold text-parchment mt-3 leading-tight">{receta.data.title}</h1>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="bg-forest text-cream rounded-2xl p-5">
+        <h2 class="text-xl font-bold text-parchment flex items-center gap-2 mb-3">
+          <Sprout class="w-5 h-5 text-amber" /> Продукты с нашей фермы
+        </h2>
+        <ul class="space-y-2 text-sm text-cream/95 mb-5">
+          {receta.data.ingredientesGranja.map((i) => <li>• {i}</li>)}
+        </ul>
+        <button
+          type="button"
+          data-order-item={`Продукты для рецепта «${receta.data.title}»: ${listaPedido}`}
+          class="open-order-modal w-full inline-flex items-center justify-center gap-2 bg-amber hover:bg-amber-dark text-white font-medium text-xs py-3 px-4 rounded-xl cursor-pointer transition-colors"
+        >
+          <ShoppingBag class="w-4 h-4" /> Заказать эти продукты у нас
+        </button>
+      </div>
+
+      <div class="bg-sand border border-bark/10 rounded-2xl p-5">
+        <h2 class="text-xl font-bold text-bark mb-3">Остальные ингредиенты</h2>
+        <ul class="space-y-2 text-sm text-chernozem">
+          {receta.data.ingredientesBase.map((i) => <li>• {i}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    <article class="space-y-4 text-base text-chernozem leading-relaxed [&_h3]:text-2xl [&_h3]:font-bold [&_h3]:text-bark [&_h3]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-3 [&_strong]:text-bark">
+      <Content />
+    </article>
+  </main>
+  <OrderModal />
+</BaseLayout>

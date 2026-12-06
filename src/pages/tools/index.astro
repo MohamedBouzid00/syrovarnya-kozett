@@ -1,0 +1,196 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { Wrench, Download, Copy, Sparkles } from 'lucide-astro';
+---
+
+<BaseLayout title="Студия контента — Сыроварня Козетт">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <header class="bg-bark text-cream py-8 px-4 sm:px-6">
+    <div class="max-w-5xl mx-auto">
+      <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber bg-amber/15 px-3 py-1 rounded-full">
+        <Wrench class="w-3.5 h-3.5" /> Служебный раздел (не индексируется)
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-bold text-parchment mt-3">Генератор карточек для сайта</h1>
+      <p class="text-sm text-cream/80 mt-1">Заполните форму ниже — система создаст готовый файл (.md или .json) для загрузки в GitHub.</p>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <div class="flex flex-wrap gap-2 mb-6" id="tool-tabs">
+      <button type="button" data-tab="prod" class="tab-btn bg-bark text-parchment px-4 py-2 rounded-xl text-sm font-medium cursor-pointer">🧀 Новый продукт</button>
+      <button type="button" data-tab="hab" class="tab-btn bg-sand text-bark px-4 py-2 rounded-xl text-sm font-medium border border-bark/10 cursor-pointer">🐐 Житель фермы (коза/пасека)</button>
+      <button type="button" data-tab="rec" class="tab-btn bg-sand text-bark px-4 py-2 rounded-xl text-sm font-medium border border-bark/10 cursor-pointer">🥖 Новый рецепт</button>
+      <button type="button" data-tab="vis" class="tab-btn bg-sand text-bark px-4 py-2 rounded-xl text-sm font-medium border border-bark/10 cursor-pointer">🌿 Маршрут визита</button>
+      <button type="button" data-tab="hoy" class="tab-btn bg-sand text-bark px-4 py-2 rounded-xl text-sm font-medium border border-bark/10 cursor-pointer">📋 Живая доска (hoy.json)</button>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 bg-sand/80 border border-bark/15 rounded-2xl p-6">
+        <div id="form-prod" class="tab-panel space-y-3">
+          <h2 class="text-xl font-bold text-bark">Карточка продукта (src/content/productos/)</h2>
+          <input id="p-title" placeholder="Название (напр. Сыр Качотта с пажитником)" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm" />
+          <div class="grid grid-cols-2 gap-3">
+            <select id="p-cat" class="bg-cream border border-bark/20 rounded-xl px-3 py-2.5 text-sm">
+              <option>Сыры и масло</option><option>Мёд и пасека</option><option>Фермерский двор</option>
+            </select>
+            <select id="p-disp" class="bg-cream border border-bark/20 rounded-xl px-3 py-2.5 text-sm">
+              <option>В наличии</option><option>Малая партия</option><option>По сезону</option>
+            </select>
+          </div>
+          <input id="p-orig" placeholder="Происхождение (напр. Молоко нубийских коз)" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm" />
+          <div class="grid grid-cols-2 gap-3">
+            <input id="p-price" placeholder="Цена (напр. 1 600 ₽)" class="bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm" />
+            <input id="p-unit" placeholder="Единица (напр. за 1 кг)" class="bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <input id="p-pair" placeholder="С чем сочетать (маридаж)" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm" />
+          <textarea id="p-steps" rows="3" placeholder="3 шага создания (каждый с новой строки)" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2 text-sm"></textarea>
+          <textarea id="p-desc" rows="2" placeholder="Короткое описание вкуса" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2 text-sm"></textarea>
+        </div>
+
+        <div id="form-hab" class="tab-panel hidden space-y-3">
+          <h2 class="text-xl font-bold text-bark">Житель фермы (src/content/habitantes/)</h2>
+          <input id="h-name" placeholder="Имя или название (напр. Козочка Белка)" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm" />
+          <select id="h-zona" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm">
+            <option>Козий двор</option><option>Корова и птичник</option><option>Пасека Бакфаст</option><option>Огород и луга</option>
+          </select>
+          <div class="grid grid-cols-2 gap-3">
+            <input id="h-race" placeholder="Порода / тип" class="bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm" />
+            <input id="h-age" placeholder="Возраст / факт" class="bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <input id="h-char" placeholder="Характер" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="h-fav" placeholder="Любимое лакомство" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="h-img" placeholder="Фото (напр. images/habitantes/belka.jpg)" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm" />
+          <textarea id="h-desc" rows="2" placeholder="История о животном" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2 text-sm"></textarea>
+        </div>
+        <div id="form-rec" class="tab-panel hidden space-y-3">
+          <h2 class="text-xl font-bold text-bark">Новый рецепт (src/content/recetas/)</h2>
+          <input id="r-title" placeholder="Название рецепта" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm" />
+          <div class="grid grid-cols-3 gap-2">
+            <input id="r-cat" value="hleb" placeholder="Slug категории (hleb/deserty)" class="bg-cream border border-bark/20 rounded-xl px-3 py-2 text-sm" />
+            <input id="r-time" placeholder="Время (напр. 45 мин)" class="bg-cream border border-bark/20 rounded-xl px-3 py-2 text-sm" />
+            <input id="r-port" placeholder="Порции (напр. 4 порции)" class="bg-cream border border-bark/20 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <input id="r-img" placeholder="Фото (напр. images/recetas/pirozhki.jpg)" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2 text-sm" />
+          <textarea id="r-farm" rows="2" placeholder="Продукты с фермы (по 1 на строку)" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2 text-sm"></textarea>
+          <textarea id="r-base" rows="2" placeholder="Остальные ингредиенты (по 1 на строку)" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2 text-sm"></textarea>
+          <textarea id="r-body" rows="3" placeholder="Шаги приготовления" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2 text-sm"></textarea>
+        </div>
+
+        <div id="form-vis" class="tab-panel hidden space-y-3">
+          <h2 class="text-xl font-bold text-bark">Маршрут визита (src/content/visitas/)</h2>
+          <input id="v-title" placeholder="Название визита" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm" />
+          <div class="grid grid-cols-2 gap-3">
+            <input id="v-dur" placeholder="Длительность (напр. 1 час)" class="bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm" />
+            <input id="v-price" placeholder="Цена (напр. 1 000 ₽)" class="bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <input id="v-for" placeholder="Для кого (напр. Семей с детьми)" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm" />
+          <textarea id="v-inc" rows="3" placeholder="Что включено (по 1 пункту на строку)" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2 text-sm"></textarea>
+          <input id="v-note" placeholder="Важная деталь / примечание" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+
+        <div id="form-hoy" class="tab-panel hidden space-y-3">
+          <h2 class="text-xl font-bold text-bark">Обновление главной (src/content/estado/hoy.json)</h2>
+          <input id="y-week" value="Свежая партия этой недели" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm" />
+          <textarea id="y-msg" rows="2" placeholder="Цитата дня на ферме" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2 text-sm"></textarea>
+          <select id="y-season" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm">
+            <option value="vesna">Весна</option><option value="leto">Лето</option><option value="osen" selected>Осень</option><option value="zima">Зима</option>
+          </select>
+          <div class="pt-2 border-t border-bark/10">
+            <span class="text-xs font-semibold text-forest block mb-1">Активные партии (по 1 на строку: Название | Статус | Детали)</span>
+            <textarea id="y-lotes" rows="3" class="w-full bg-cream border border-bark/20 rounded-xl px-3 py-2 text-xs">Молодой сыр нубийских коз | В наличии | Сварено 6 головок без запаха
+Домашнее сливочное масло | Осталось мало | Сбито вручную из свежих сливок
+Натуральный липецкий мёд | В наличии | Бакфастские пчёлы, своя пасека</textarea>
+          </div>
+          <div class="pt-2 border-t border-bark/10">
+            <span class="text-xs font-semibold text-amber-dark block mb-1">Термометр погреба (по 1 сыру на строку: Сыр | Текущий день | Всего дней | Заметка)</span>
+            <textarea id="y-bodega" rows="3" class="w-full bg-cream border border-bark/20 rounded-xl px-3 py-2 text-xs">Полутвёрдый сыр с пажитником | 18 | 30 | Выдержка на дубовых полках при 11 °C
+Выдержанный сыр в медовой корочке | 38 | 45 | Финальная неделя созревания</textarea>
+          </div>
+        </div>
+
+        <button type="button" id="gen-file-btn" class="mt-5 w-full bg-forest hover:bg-forest-light text-white font-medium py-3 rounded-xl cursor-pointer">
+          Сгенерировать готовый файл
+        </button>
+      </div>
+
+      <div class="lg:col-span-5 bg-bark text-cream rounded-2xl p-6 flex flex-col justify-between">
+        <div>
+          <span class="text-xs font-semibold uppercase text-amber block mb-1">Готовый код файла:</span>
+          <p id="target-folder" class="text-xs text-parchment/80 mb-3">Папка: src/content/productos/</p>
+          <pre id="code-output" class="bg-black/40 border border-parchment/15 rounded-xl p-3.5 text-xs text-parchment overflow-x-auto max-h-80 whitespace-pre-wrap">Заполните форму слева и нажмите «Сгенерировать»...</pre>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mt-5">
+          <button type="button" id="copy-code-btn" class="bg-white/10 hover:bg-white/20 text-white text-xs font-medium py-3 rounded-xl cursor-pointer">Скопировать</button>
+          <button type="button" id="dl-code-btn" class="bg-amber hover:bg-amber-dark text-white text-xs font-medium py-3 rounded-xl cursor-pointer">Скачать файл</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+<script>
+  let activeTab = 'prod';
+  let fileName = 'novyy-produkt.md';
+  const folders: Record<string, string> = {
+    prod: 'src/content/productos/',
+    hab: 'src/content/habitantes/',
+    rec: 'src/content/recetas/',
+    vis: 'src/content/visitas/',
+    hoy: 'src/content/estado/hoy.json',
+  };
+
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeTab = btn.getAttribute('data-tab') || 'prod';
+      document.querySelectorAll('.tab-btn').forEach((b) => { b.classList.remove('bg-bark', 'text-parchment'); b.classList.add('bg-sand', 'text-bark'); });
+      btn.classList.remove('bg-sand', 'text-bark'); btn.classList.add('bg-bark', 'text-parchment');
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById(`form-${activeTab}`)?.classList.remove('hidden');
+      document.getElementById('target-folder')!.textContent = `Путь: ${folders[activeTab]}`;
+    });
+  });
+
+  const val = (id: string) => (document.getElementById(id) as HTMLInputElement)?.value.trim() || '';
+  const lines = (id: string) => val(id).split('\n').map(s => s.trim()).filter(Boolean).map(s => `  - "${s}"`).join('\n');
+
+  document.getElementById('gen-file-btn')?.addEventListener('click', () => {
+    let out = '';
+    const stamp = Date.now().toString().slice(-4);
+    if (activeTab === 'prod') {
+      fileName = `produkt-${stamp}.md`;
+      out = `---\ntitle: "${val('p-title')}"\ncategoria: "${val('p-cat')}"\norigen: "${val('p-orig')}"\nprecio: "${val('p-price')}"\nunidad: "${val('p-unit')}"\ndisponibilidad: "${val('p-disp')}"\nmaridaje: "${val('p-pair')}"\npasosOrigen:\n${lines('p-steps') || '  - "Свежее фермерское молоко"'}\norden: 10\n---\n${val('p-desc')}\n`;
+    } else if (activeTab === 'hab') {
+      fileName = `zhitel-${stamp}.md`;
+      out = `---\nnombre: "${val('h-name')}"\nzona: "${val('h-zona')}"\nrazaOTipo: "${val('h-race')}"\nedadODato: "${val('h-age')}"\ncaracter: "${val('h-char')}"\nfavorito: "${val('h-fav')}"\nimage: "${val('h-img')}"\norden: 10\n---\n${val('h-desc')}\n`;
+    } else if (activeTab === 'rec') {
+      fileName = `retsept-${stamp}.md`;
+      out = `---\ntitle: "${val('r-title')}"\ncategoriaSlug: "${val('r-cat')}"\ntiempo: "${val('r-time')}"\nporciones: "${val('r-port')}"\nimage: "${val('r-img')}"\nexcerpt: "${val('r-title')}"\ningredientesGranja:\n${lines('r-farm') || '  - "Сыр Сыроварни Козетт"'}\ningredientesBase:\n${lines('r-base') || '  - "Мука, соль"'}\norden: 10\n---\n${val('r-body')}\n`;
+    } else if (activeTab === 'vis') {
+      fileName = `vizit-${stamp}.md`;
+      out = `---\ntitle: "${val('v-title')}"\nduracion: "${val('v-dur')}"\nidealPara: "${val('v-for')}"\nprecio: "${val('v-price')}"\nincluye:\n${lines('v-inc') || '  - "Прогулка и фото с козами"'}\ndestacado: "${val('v-note')}"\norden: 10\n---\n${val('v-title')}\n`;
+    } else if (activeTab === 'hoy') {
+      fileName = 'hoy.json';
+      const lotes = val('y-lotes').split('\n').filter(Boolean).map(line => {
+        const [item = '', estado = 'В наличии', detalle = ''] = line.split('|').map(s => s.trim());
+        return { item, estado, detalle };
+      });
+      const bodega = val('y-bodega').split('\n').filter(Boolean).map(line => {
+        const [queso = '', d1 = '10', d2 = '30', notas = 'Выдержка в погребе'] = line.split('|').map(s => s.trim());
+        const rest = Math.max(0, Number(d2) - Number(d1));
+        return { queso, diasActuales: Number(d1), diasTotales: Number(d2), listoFecha: rest === 0 ? 'Готов к выдаче!' : `Готовность: через ${rest} дн.`, notas };
+      });
+      out = JSON.stringify({ semanaTexto: val('y-week'), mensajePrincipal: val('y-msg'), estacionActual: val('y-season'), loteActivo: lotes, maduracionBodega: bodega }, null, 2);
+    }
+    document.getElementById('code-output')!.textContent = out;
+  });
+
+  document.getElementById('copy-code-btn')?.addEventListener('click', () => {
+    navigator.clipboard.writeText(document.getElementById('code-output')!.textContent || '');
+  });
+
+  document.getElementById('dl-code-btn')?.addEventListener('click', () => {
+    const blob = new Blob([document.getElementById('code-output')!.textContent || ''], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fileName;
+    a.click();
+  });
+</script>

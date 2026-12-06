@@ -1,0 +1,33 @@
+---
+interface Props {
+  estacionActual: 'vesna' | 'leto' | 'osen' | 'zima';
+}
+const { estacionActual } = Astro.props;
+const estaciones = [
+  { id: 'vesna', nombre: 'Весна', titulo: 'Рождение козлят и первое травяное молоко', desc: 'Появление малышей камерунских и нубийских коз. Нежные молодые сыры и прогулки под солнцем.' },
+  { id: 'leto', nombre: 'Лето', titulo: 'Свежий липовый мёд и изобилие огорода', desc: 'Откачка ароматного мёда с пасеки, грунтовые овощи и творожные сыры с пряными травами.' },
+  { id: 'osen', nombre: 'Осень', titulo: 'Выдержанные сыры и уютные дегустации', desc: 'Самое насыщенное молоко года. Выдержанные головки сыра, домашнее масло и чай с мёдом.' },
+  { id: 'zima', nombre: 'Зима', titulo: 'Сырные наборы к праздникам и тишина хутора', desc: 'Ремесленные сыры из погреба, подарочные корзины с мёдом и визиты к пушистым козочкам.' },
+];
+---
+<section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+  <div class="text-center max-w-2xl mx-auto mb-10">
+    <span class="text-xs font-semibold uppercase tracking-widest text-forest">Ритм природы Липецкой области</span>
+    <h2 class="text-3xl sm:text-4xl font-bold text-bark mt-1">Календарь вкусов и жизни фермы</h2>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    {estaciones.map((est) => {
+      const isCurrent = est.id === estacionActual;
+      return (
+        <div class={`rounded-2xl p-5 border ${isCurrent ? 'bg-bark text-cream border-bark shadow-md ring-2 ring-amber/50' : 'bg-sand/60 text-chernozem border-bark/10'}`}>
+          <div class="flex items-center justify-between mb-3">
+            <span class={`font-artisan text-2xl font-bold ${isCurrent ? 'text-parchment' : 'text-bark'}`}>{est.nombre}</span>
+            {isCurrent && <span class="text-[11px] font-semibold bg-amber text-white px-2.5 py-0.5 rounded-full">Сейчас</span>}
+          </div>
+          <h3 class={`font-sans font-semibold text-sm mb-2 ${isCurrent ? 'text-white' : 'text-forest'}`}>{est.titulo}</h3>
+          <p class={`text-xs leading-relaxed ${isCurrent ? 'text-cream/85' : 'text-stone'}`}>{est.desc}</p>
+        </div>
+      );
+    })}
+  </div>
+</section>

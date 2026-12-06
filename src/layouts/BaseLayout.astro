@@ -1,0 +1,46 @@
+---
+import '../styles/global.css';
+import { FARM_CONFIG } from '../data/farm-config';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = FARM_CONFIG.seo.title,
+  description = FARM_CONFIG.seo.description,
+} = Astro.props;
+
+const schemaOrg = {
+  "@context": "https://schema.org",
+  "@type": ["LocalBusiness", "TouristAttraction"],
+  "name": FARM_CONFIG.name,
+  "description": description,
+  "address": {
+    "@type": "PostalAddress",
+    "addressRegion": "Липецкая область",
+    "addressCountry": "RU"
+  }
+};
+---
+
+<!doctype html>
+<html lang="ru" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="preconnect" href="https://googleapis.com" />
+    <link rel="preconnect" href="https://gstatic.com" crossorigin />
+    <link
+      href="https://googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script type="application/ld+json" set:html={JSON.stringify(schemaOrg)} />
+  </head>
+  <body class="min-h-screen flex flex-col antialiased selection:bg-amber/20 selection:text-bark">
+    <slot />
+  </body>
+</html>

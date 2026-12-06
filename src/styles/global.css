@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  /* Paleta inspirada en el logo Сыроварня Козетт y la campiña de Lipetsk */
+  --color-cream: #F9F6F0;        /* Leche tibia / Lino claro (Fondo principal) */
+  --color-sand: #EFE8DB;         /* Arena / Paja suave (Tarjetas y bloques) */
+  --color-bark: #241C15;         /* Marrón oscuro del logo (Cabeceras y contraste) */
+  --color-chernozem: #23211E;    /* Tierra negra de Lipetsk (Texto principal) */
+  --color-stone: #635E56;        /* Piedra / Corteza (Texto secundario) */
+  --color-forest: #2D4A3E;       /* Verde bosque / Pastos (Naturaleza y visitas) */
+  --color-forest-light: #3E6655; /* Verde salvia hover */
+  --color-amber: #C88A3B;        /* Dorado queso / Miel de pradera (Acentos y compra) */
+  --color-amber-dark: #A66E28;   /* Ámbar tostado hover */
+  --color-parchment: #E5D7B7;    /* Crema dorado del grabado del logo */
+
+  --font-serif: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-chernozem);
+    font-family: var(--font-sans);
+    /* Textura sutil de papel artesanal en SVG inline (0 KB externos) */
+    background-image: radial-gradient(rgba(36, 28, 21, 0.04) 1px, transparent 0);
+    background-size: 24px 24px;
+  }
+
+  h1, h2, h3, .font-artisan {
+    font-family: var(--font-serif);
+  }
+}

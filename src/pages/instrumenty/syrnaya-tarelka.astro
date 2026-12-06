@@ -1,0 +1,93 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import OrderModal from '../../components/contact/OrderModal.astro';
+import { ArrowLeft, ShoppingBag } from 'lucide-astro';
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title="Калькулятор сырной тарелки и корзины для гостей — Сыроварня Козетт">
+  <header class="bg-bark text-cream py-8 px-4 sm:px-6">
+    <div class="max-w-3xl mx-auto">
+      <a href={`${base}/instrumenty/`} class="inline-flex items-center gap-2 text-sm text-parchment hover:text-amber">
+        <ArrowLeft class="w-4 h-4" /> Все инструменты
+      </a>
+      <h1 class="text-3xl sm:text-4xl font-bold text-parchment mt-4">Калькулятор сырной тарелки</h1>
+      <p class="text-sm text-cream/80 mt-2">Рассчитайте идеальный набор ремесленных сыров, масла и мёда к вашему столу или в подарок.</p>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-3xl mx-auto px-4 sm:px-6 py-10">
+    <div class="bg-sand/80 border border-bark/15 rounded-2xl p-6 space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-stone mb-1.5">Количество гостей</label>
+          <input type="number" id="p-guests" value="6" min="1" max="100" class="w-full bg-cream border border-bark/20 rounded-xl px-4 py-3 text-sm text-bark" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-stone mb-1.5">Формат встречи</label>
+          <select id="p-format" class="w-full bg-cream border border-bark/20 rounded-xl px-4 py-3 text-sm text-bark">
+            <option value="80">Лёгкий фуршет / закуска (80 г сыра на гостя)</option>
+            <option value="130">Основная сырная дегустация (130 г на гостя)</option>
+            <option value="100">Семейный завтрак с маслом и мёдом</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" id="calc-plate-btn" class="w-full bg-forest hover:bg-forest-light text-white font-medium py-3 rounded-xl cursor-pointer">
+        Собрать рекомендацию
+      </button>
+
+      <div id="plate-res" class="hidden pt-4 border-t border-bark/10 space-y-4">
+        <div class="bg-cream border border-bark/10 rounded-xl p-5 space-y-2 text-sm text-bark">
+          <div class="flex justify-between border-b border-bark/5 pb-1.5">
+            <span>Ассорти ремесленных козьих сыров:</span>
+            <strong id="pl-cheese">—</strong>
+          </div>
+          <div class="flex justify-between border-b border-bark/5 pb-1.5">
+            <span>Натуральный липецкий мёд к сыру:</span>
+            <strong id="pl-honey">—</strong>
+          </div>
+          <div class="flex justify-between">
+            <span>Домашнее сливочное масло (к свежей выпечке):</span>
+            <strong id="pl-butter">—</strong>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="order-plate-btn"
+          data-order-item="Сырная корзина по расчёту"
+          class="open-order-modal w-full inline-flex items-center justify-center gap-2 bg-amber hover:bg-amber-dark text-white font-medium py-3.5 rounded-xl cursor-pointer"
+        >
+          <ShoppingBag class="w-4 h-4" />
+          <span>Заказать этот набор в MAX или WhatsApp</span>
+        </button>
+      </div>
+    </div>
+
+    <p class="mt-6 text-xs text-stone bg-sand/50 border border-bark/10 rounded-xl p-4 leading-relaxed">
+      <strong class="text-bark">Примечание:</strong> Рекомендация рассчитана исходя из средних норм подачи на одного гостя. Мы всегда поможем скорректировать состав корзины под ваши вкусы при оформлении заказа.
+    </p>
+  </main>
+  <OrderModal />
+</BaseLayout>
+
+<script>
+  document.getElementById('calc-plate-btn')?.addEventListener('click', () => {
+    const guests = Math.max(1, Number((document.getElementById('p-guests') as HTMLInputElement).value) || 4);
+    const perGuest = Number((document.getElementById('p-format') as HTMLSelectElement).value);
+
+    const cheeseGr = Math.ceil((guests * perGuest) / 50) * 50;
+    const honeyGr = Math.max(250, Math.ceil((guests * 35) / 50) * 50);
+    const butterGr = Math.max(250, Math.ceil((guests * 30) / 250) * 250);
+
+    const cText = cheeseGr >= 1000 ? `${(cheeseGr / 1000).toFixed(2)} кг` : `${cheeseGr} г`;
+    document.getElementById('pl-cheese')!.textContent = cText;
+    document.getElementById('pl-honey')!.textContent = `~ ${honeyGr} г`;
+    document.getElementById('pl-butter')!.textContent = `${butterGr} г`;
+
+    const orderBtn = document.getElementById('order-plate-btn');
+    orderBtn?.setAttribute('data-order-item', `Сырная корзина на ${guests} гостей: сыр ${cText}, мёд ${honeyGr} г, масло ${butterGr} г`);
+    document.getElementById('plate-res')?.classList.remove('hidden');
+  });
+</script>

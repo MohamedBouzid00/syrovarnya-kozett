@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ArrowLeft, ArrowRight } from 'lucide-astro';
+
+const base = import.meta.env.BASE_URL;
+const tools = [
+  { slug: 'kalkulyator-okotov', title: 'Калькулятор окотов коз', desc: 'Точная дата окота по породе (нубийская, камерунская), сроки запуска и подготовки.', tag: 'Для козоводов' },
+  { slug: 'kalkulyator-raciona', title: 'Калькулятор рациона и зерносмеси', desc: 'Суточная норма концентратов и пропорции смеси из доступного зерна по весу и лактации.', tag: 'Кормление' },
+  { slug: 'ves-kozy', title: 'Определение веса козы без весов', desc: 'Расчёт живой массы в килограммах по обхвату груди и косой длине туловища.', tag: 'Зоотехния' },
+  { slug: 'vyhod-syra', title: 'Калькулятор выхода сыра из молока', desc: 'Расчёт веса готового сыра и остатка сыворотки из молока нубийских, карликовых коз и коров.', tag: 'Сыроделие' },
+  { slug: 'syrnaya-tarelka', title: 'Калькулятор сырной тарелки для гостей', desc: 'Подбор веса сыров, мёда и масла на компанию с быстрым заказом в MAX или WhatsApp.', tag: 'Для покупателей' },
+];
+---
+
+<BaseLayout title="Полезные калькуляторы — Сыроварня Козетт">
+  <header class="bg-bark text-cream py-10 px-4 sm:px-6">
+    <div class="max-w-5xl mx-auto">
+      <a href={`${base}/`} class="inline-flex items-center gap-2 text-sm text-parchment hover:text-amber">
+        <ArrowLeft class="w-4 h-4" /> На главную фермы
+      </a>
+      <span class="block text-xs font-semibold uppercase tracking-widest text-amber mt-6">Практические инструменты</span>
+      <h1 class="text-3xl sm:text-5xl font-bold text-parchment mt-2">Калькуляторы Сыроварни Козетт</h1>
+      <p class="text-sm sm:text-base text-cream/85 max-w-2xl mt-3">Рабочие инструменты для козоводов, домашних сыроделов и гостей нашей фермы.</p>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-12">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {tools.map((t) => (
+        <a href={`${base}/instrumenty/${t.slug}/`} class="group bg-sand/80 border border-bark/15 hover:border-amber rounded-2xl p-6 flex flex-col justify-between transition-all shadow-xs">
+          <div>
+            <span class="inline-block text-xs font-semibold text-forest bg-forest/10 px-2.5 py-1 rounded-md mb-3">{t.tag}</span>
+            <h2 class="text-2xl font-bold text-bark group-hover:text-amber-dark transition-colors mb-2">{t.title}</h2>
+            <p class="text-sm text-stone leading-relaxed mb-6">{t.desc}</p>
+          </div>
+          <span class="inline-flex items-center gap-2 text-sm font-semibold text-bark">
+            Открыть калькулятор <ArrowRight class="w-4 h-4 text-amber-dark group-hover:translate-x-1 transition-transform" />
+          </span>
+        </a>
+      ))}
+    </div>
+  </main>
+</BaseLayout>

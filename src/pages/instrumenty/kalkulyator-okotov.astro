@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ArrowLeft, Calendar, AlertCircle } from 'lucide-astro';
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title="Калькулятор окотов коз — Сыроварня Козетт">
+  <header class="bg-bark text-cream py-8 px-4 sm:px-6">
+    <div class="max-w-3xl mx-auto">
+      <a href={`${base}/instrumenty/`} class="inline-flex items-center gap-2 text-sm text-parchment hover:text-amber">
+        <ArrowLeft class="w-4 h-4" /> Все инструменты
+      </a>
+      <h1 class="text-3xl sm:text-4xl font-bold text-parchment mt-4">Калькулятор окотов коз</h1>
+      <p class="text-sm text-cream/80 mt-2">Рассчитайте дату предполагаемого окота, окно отклонений и дату запуска козы.</p>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-3xl mx-auto px-4 sm:px-6 py-10">
+    <div class="bg-sand/80 border border-bark/15 rounded-2xl p-6 space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-stone mb-1.5">Дата покрытия</label>
+          <input type="date" id="mating-date" class="w-full bg-cream border border-bark/20 rounded-xl px-4 py-3 text-sm text-bark" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-stone mb-1.5">Порода козы</label>
+          <select id="goat-breed" class="w-full bg-cream border border-bark/20 rounded-xl px-4 py-3 text-sm text-bark">
+            <option value="150">Англо-нубийская / молочная (150 дней)</option>
+            <option value="145">Камерунская / нигерийская карликовая (145 дней)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="okot-results" class="hidden pt-4 border-t border-bark/10 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-bark text-cream rounded-xl p-4">
+          <span class="text-xs text-parchment/80 block">Ожидаемый окот</span>
+          <strong id="res-due" class="text-xl font-bold text-amber block mt-1">—</strong>
+          <span id="res-window" class="text-[11px] text-cream/75 block mt-1">Окно: ±5 дней</span>
+        </div>
+        <div class="bg-cream border border-bark/10 rounded-xl p-4">
+          <span class="text-xs text-stone block">Начало запуска (прекращение доения)</span>
+          <strong id="res-dry" class="text-lg font-bold text-forest block mt-1">—</strong>
+          <span class="text-[11px] text-stone block mt-1">За 60 дней до окота</span>
+        </div>
+        <div class="bg-cream border border-bark/10 rounded-xl p-4">
+          <span class="text-xs text-stone block">Подготовка денника и витамины</span>
+          <strong id="res-prep" class="text-lg font-bold text-bark block mt-1">—</strong>
+          <span class="text-[11px] text-stone block mt-1">За 21 день до окота</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="mt-6 text-xs text-stone bg-sand/50 border border-bark/10 rounded-xl p-4 leading-relaxed">
+      <strong class="text-bark">Примечание:</strong> Справочный расчёт основан на средних физиологических сроках сукозности (145–155 дней). Точная дата окота зависит от количества плодов и индивидуальных особенностей козы.
+    </p>
+  </main>
+</BaseLayout>
+
+<script>
+  const dateInput = document.getElementById('mating-date') as HTMLInputElement;
+  const breedSelect = document.getElementById('goat-breed') as HTMLSelectElement;
+  const resultsBox = document.getElementById('okot-results');
+
+  const fmt = (d: Date) => d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+  const addDays = (d: Date, days: number) => { const r = new Date(d); r.setDate(r.getDate() + days); return r; };
+
+  function calc() {
+    if (!dateInput.value) return;
+    const baseDate = new Date(dateInput.value + 'T12:00:00');
+    const gestation = parseInt(breedSelect.value, 10);
+    const due = addDays(baseDate, gestation);
+    const minDue = addDays(due, -5);
+    const maxDue = addDays(due, 5);
+    const dryDate = addDays(due, -60);
+    const prepDate = addDays(due, -21);
+
+    document.getElementById('res-due')!.textContent = fmt(due);
+    document.getElementById('res-window')!.textContent = `С ${minDue.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })} по ${maxDue.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}`;
+    document.getElementById('res-dry')!.textContent = fmt(dryDate);
+    document.getElementById('res-prep')!.textContent = fmt(prepDate);
+    resultsBox?.classList.remove('hidden');
+  }
+
+  dateInput?.addEventListener('change', calc);
+  breedSelect?.addEventListener('change', calc);
+</script>

@@ -1,0 +1,105 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ArrowLeft, Clock, Sprout, ArrowRight } from 'lucide-astro';
+
+const base = import.meta.env.BASE_URL;
+const categorias = (await getCollection('categoriasRecetas')).sort((a, b) => a.data.orden - b.data.orden);
+const recetas = (await getCollection('recetas')).sort((a, b) => a.data.orden - b.data.orden);
+const catMap = Object.fromEntries(categorias.map((c) => [c.data.slug, c.data.nombre]));
+---
+
+<BaseLayout title="Деревенские рецепты Сыроварни Козетт — Хлеб, десерты и блюда с сыром">
+  <header class="bg-bark text-cream py-10 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto">
+      <a href={`${base}/`} class="inline-flex items-center gap-2 text-sm text-parchment hover:text-amber">
+        <ArrowLeft class="w-4 h-4" /> На главную фермы
+      </a>
+      <span class="block text-xs font-semibold uppercase tracking-widest text-amber mt-6">Проверено на нашей кухне</span>
+      <h1 class="text-3xl sm:text-5xl font-bold text-parchment mt-2">Деревенская книга рецептов</h1>
+      <p class="text-sm sm:text-base text-cream/85 max-w-2xl mt-3">Домашний хлеб на сыворотке, выпечка с липецким мёдом и простые блюда из продуктов нашей фермы.</p>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-10">
+    <div class="flex flex-wrap gap-2 mb-8" id="recipe-filters">
+      <button type="button" data-cat="all" class="filter-btn bg-bark text-parchment text-sm font-medium px-4 py-2 rounded-xl cursor-pointer transition-colors">
+        Все рецепты ({recetas.length})
+      </button>
+      {categorias.map((cat) => (
+        <button type="button" data-cat={cat.data.slug} class="filter-btn bg-sand hover:bg-bark/10 text-bark text-sm font-medium px-4 py-2 rounded-xl border border-bark/10 cursor-pointer transition-colors">
+          {cat.data.nombre}
+        </button>
+      ))}
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="recipes-grid">
+      {recetas.map((rec) => {
+        const imgSrc = rec.data.image ? `${base}/${rec.data.image}` : `${base}/images/logo/logo-kozett.png`;
+        return (
+          <article data-category={rec.data.categoriaSlug} class="recipe-card group bg-sand/75 border border-bark/10 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-amber/50 transition-all shadow-xs">
+            <div>
+              <div class="relative aspect-video bg-bark/10 overflow-hidden">
+                <img
+                  src={imgSrc}
+                  alt={rec.data.title}
+                  onerror={`this.onerror=null; this.src='${base}/images/logo/logo-kozett.png'; this.classList.add('object-contain','p-6','bg-bark');`}
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  loading="lazy"
+                />
+                <span class="absolute top-3 left-3 text-xs font-semibold text-bark bg-cream/95 backdrop-blur-xs px-2.5 py-1 rounded-md shadow-xs">
+                  {catMap[rec.data.categoriaSlug] || rec.data.categoriaSlug}
+                </span>
+              </div>
+
+              <div class="p-6 pb-2">
+                <span class="text-xs text-stone inline-flex items-center gap-1 mb-2">
+                  <Clock class="w-3.5 h-3.5 text-amber-dark" /> {rec.data.tiempo}
+                </span>
+                <h2 class="text-2xl font-bold text-bark mb-2 leading-snug">{rec.data.title}</h2>
+                <p class="text-sm text-stone leading-relaxed mb-4">{rec.data.excerpt}</p>
+                <div class="bg-cream/90 rounded-xl p-3 border border-bark/5 mb-4">
+                  <span class="text-[11px] font-semibold uppercase text-amber-dark flex items-center gap-1 mb-1">
+                    <Sprout class="w-3.5 h-3.5" /> Из продуктов фермы:
+                  </span>
+                  <ul class="text-xs text-chernozem space-y-1">
+                    {rec.data.ingredientesGranja.map((ing) => <li>• {ing}</li>)}
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="px-6 pb-6">
+              <a href={`${base}/retsepty/${rec.id}/`} class="inline-flex items-center justify-between w-full pt-3 border-t border-bark/10 text-sm font-semibold text-bark hover:text-amber-dark">
+                <span>Открыть рецепт</span>
+                <ArrowRight class="w-4 h-4" />
+              </a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  const btns = document.querySelectorAll('.filter-btn');
+  const cards = document.querySelectorAll('.recipe-card');
+
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.getAttribute('data-cat');
+      btns.forEach((b) => {
+        b.classList.remove('bg-bark', 'text-parchment');
+        b.classList.add('bg-sand', 'text-bark');
+      });
+      btn.classList.remove('bg-sand', 'text-bark');
+      btn.classList.add('bg-bark', 'text-parchment');
+
+      cards.forEach((card) => {
+        const el = card as HTMLElement;
+        el.style.display = (cat === 'all' || el.getAttribute('data-category') === cat) ? 'flex' : 'none';
+      });
+    });
+  });
+</script>

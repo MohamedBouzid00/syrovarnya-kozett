@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ArrowLeft } from 'lucide-astro';
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title="Калькулятор выхода сыра и сыворотки — Сыроварня Козетт">
+  <header class="bg-bark text-cream py-8 px-4 sm:px-6">
+    <div class="max-w-3xl mx-auto">
+      <a href={`${base}/instrumenty/`} class="inline-flex items-center gap-2 text-sm text-parchment hover:text-amber">
+        <ArrowLeft class="w-4 h-4" /> Все инструменты
+      </a>
+      <h1 class="text-3xl sm:text-4xl font-bold text-parchment mt-4">Калькулятор выхода сыра из молока</h1>
+      <p class="text-sm text-cream/80 mt-2">Узнайте, сколько ремесленного сыра и полезной сыворотки получится из вашего объёма молока.</p>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-3xl mx-auto px-4 sm:px-6 py-10">
+    <div class="bg-sand/80 border border-bark/15 rounded-2xl p-6 space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-stone mb-1.5">Объём молока (литры)</label>
+          <input type="number" id="c-liters" value="10" min="1" max="500" class="w-full bg-cream border border-bark/20 rounded-xl px-4 py-3 text-sm text-bark" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-stone mb-1.5">Чьё молоко</label>
+          <select id="c-milk" class="w-full bg-cream border border-bark/20 rounded-xl px-4 py-3 text-sm text-bark">
+            <option value="1.15">Нубийские / карликовые козы (высокий жир/белок)</option>
+            <option value="1.05">Домашняя корова (цельное молоко)</option>
+            <option value="0.95">Обычные молочные козы</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-stone mb-1.5">Тип сыра</label>
+          <select id="c-type" class="w-full bg-cream border border-bark/20 rounded-xl px-4 py-3 text-sm text-bark">
+            <option value="140">Мягкий / рассольный (брынза, адыгейский)</option>
+            <option value="110">Полутвёрдый ремесленный (качотта)</option>
+            <option value="90">Твёрдый выдержанный сыр</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" id="calc-cheese-btn" class="w-full bg-amber hover:bg-amber-dark text-white font-medium py-3 rounded-xl cursor-pointer">
+        Рассчитать выход сыра
+      </button>
+
+      <div id="cheese-res" class="hidden pt-4 border-t border-bark/10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-bark text-cream rounded-xl p-4">
+          <span class="text-xs text-parchment/80 block">Ожидаемый вес сыра</span>
+          <strong id="out-cheese" class="text-2xl font-bold text-amber block mt-1">—</strong>
+          <span class="text-[11px] text-cream/75 block mt-1">Зависит от сезона и жирности молока</span>
+        </div>
+        <div class="bg-cream border border-bark/10 rounded-xl p-4">
+          <span class="text-xs text-stone block">Остаток сыворотки</span>
+          <strong id="out-whey" class="text-2xl font-bold text-forest block mt-1">—</strong>
+          <span class="text-[11px] text-stone block mt-1">Отлично подходит для хлеба, блинов и окрошки</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="mt-6 text-xs text-stone bg-sand/50 border border-bark/10 rounded-xl p-4 leading-relaxed">
+      <strong class="text-bark">Примечание:</strong> Расчёт носит ориентировочный характер. Фактический выход сыра зависит от сезона года, стадии лактации, содержания белка (казеина) и жира в молоке, а также выбранной технологии сыроделия.
+    </p>
+  </main>
+</BaseLayout>
+
+<script>
+  document.getElementById('calc-cheese-btn')?.addEventListener('click', () => {
+    const liters = Math.max(1, Number((document.getElementById('c-liters') as HTMLInputElement).value) || 10);
+    const milkCoef = Number((document.getElementById('c-milk') as HTMLSelectElement).value);
+    const baseGramsPerLiter = Number((document.getElementById('c-type') as HTMLSelectElement).value);
+
+    const totalGrams = Math.round(liters * baseGramsPerLiter * milkCoef);
+    const wheyLiters = Math.max(0.5, liters - totalGrams / 1000).toFixed(1);
+
+    document.getElementById('out-cheese')!.textContent = totalGrams >= 1000 ? `${(totalGrams / 1000).toFixed(2)} кг (${totalGrams} г)` : `${totalGrams} г`;
+    document.getElementById('out-whey')!.textContent = `~ ${wheyLiters} л`;
+    document.getElementById('cheese-res')?.classList.remove('hidden');
+  });
+</script>

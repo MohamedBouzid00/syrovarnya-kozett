@@ -1,0 +1,37 @@
+---
+import { HelpCircle, ChevronDown } from 'lucide-astro';
+
+interface FaqItem {
+  id: string;
+  body?: string;
+  data: { question: string; orden: number };
+}
+
+interface Props {
+  items: FaqItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<section id="faq" class="max-w-4xl mx-auto px-4 sm:px-6 py-12">
+  <div class="text-center mb-10">
+    <span class="text-xs font-semibold uppercase tracking-widest text-amber-dark inline-flex items-center gap-1.5">
+      <HelpCircle class="w-3.5 h-3.5" /> Полезно знать перед заказом и визитом
+    </span>
+    <h2 class="text-3xl sm:text-4xl font-bold text-bark mt-1">Частые вопросы</h2>
+  </div>
+  <div class="space-y-3">
+    {items.map((item) => (
+      <details class="group bg-sand/70 border border-bark/10 rounded-2xl p-5 open:bg-cream transition-colors">
+        <summary class="flex items-center justify-between gap-4 font-sans font-semibold text-base text-bark cursor-pointer list-none">
+          <span>{item.data.question}</span>
+          <ChevronDown class="w-5 h-5 text-amber-dark shrink-0 group-open:rotate-180 transition-transform" />
+        </summary>
+        <p class="text-sm text-chernozem/90 leading-relaxed mt-3 pt-3 border-t border-bark/10">
+          {item.body}
+        </p>
+      </details>
+    ))}
+  </div>
+</section>
