@@ -1,8 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import OrderModal from '../../components/contact/OrderModal.astro';
-import { ArrowLeft, Clock, Users, Sprout, ShoppingBag } from 'lucide-astro';
+import { ArrowLeft, Sprout, ShoppingBag, Printer } from 'lucide-astro';
 
 export async function getStaticPaths() {
   const recetas = await getCollection('recetas');
@@ -16,51 +15,134 @@ const { receta } = Astro.props;
 const { Content } = await render(receta);
 const base = import.meta.env.BASE_URL;
 const listaPedido = receta.data.ingredientesGranja.join(', ');
+const tieneTabla = receta.data.ingredientesTabla && receta.data.ingredientesTabla.length > 0;
 ---
 
 <BaseLayout title={`${receta.data.title} — Рецепты Сыроварни Козетт`} description={receta.data.excerpt}>
-  <header class="bg-bark text-cream py-8 px-4 sm:px-6">
-    <div class="max-w-3xl mx-auto">
-      <a href={`${base}/retsepty/`} class="inline-flex items-center gap-2 text-sm text-parchment hover:text-amber">
-        <ArrowLeft class="w-4 h-4" /> Все рецепты
-      </a>
-      <div class="flex flex-wrap gap-4 text-xs text-parchment/85 mt-6">
-        <span class="inline-flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-full"><Clock class="w-3.5 h-3.5" /> {receta.data.tiempo}</span>
-        <span class="inline-flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-full"><Users class="w-3.5 h-3.5" /> {receta.data.porciones}</span>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-2 flex items-center justify-between">
+    <a href={`${base}/retsepty/`} class="inline-flex items-center gap-2 text-sm font-medium text-bark hover:text-amber-dark transition-colors">
+      <ArrowLeft class="w-4 h-4" /> Все рецепты
+    </a>
+    <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 text-xs font-medium text-stone hover:text-bark bg-sand px-3 py-1.5 rounded-lg border border-bark/10 cursor-pointer">
+      <Printer class="w-3.5 h-3.5" /> Распечатать карточку
+    </button>
+  </div>
+  <main class="flex-1 max-w-5xl mx-auto px-4 sm:px-6 py-4 pb-16">
+    <div class="border-2 border-bark bg-cream p-1.5 shadow-md">
+      <div class="border border-bark/40 p-5 sm:p-8 relative">
+        <span class="hidden sm:block absolute top-2.5 left-3 text-bark/50 text-xs select-none">❦</span>
+        <span class="hidden sm:block absolute top-2.5 right-3 text-bark/50 text-xs select-none">❦</span>
+        <span class="hidden sm:block absolute bottom-2.5 left-3 text-bark/50 text-xs select-none">❦</span>
+        <span class="hidden sm:block absolute bottom-2.5 right-3 text-bark/50 text-xs select-none">❦</span>
+
+        <header class="text-center pb-6 border-b border-bark/20">
+          <span class="text-[11px] font-semibold uppercase tracking-[0.2em] text-stone block">
+            {receta.data.subtituloCinta || 'Домашняя кухня • Сыроварня Козетт'}
+          </span>
+          <h1 class="text-3xl sm:text-5xl font-bold uppercase tracking-wide text-bark mt-2">
+            {receta.data.title}
+          </h1>
+          <p class="font-artisan italic text-base sm:text-lg text-stone mt-1.5 max-w-2xl mx-auto">
+            {receta.data.excerpt}
+          </p>
+          <div class="flex items-center justify-center gap-3 text-bark/40 text-xs mt-3 select-none">
+            <span>—</span><span>✦</span><span>❖</span><span>✦</span><span>—</span>
+          </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6">
+          <aside class="lg:col-span-5 lg:border-r lg:border-dashed lg:border-bark/30 lg:pr-7 space-y-6">
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 border border-bark/40 bg-sand/50 text-center">
+              <div class="p-2.5 border-b border-r border-bark/20">
+                <span class="block text-[10px] uppercase tracking-wider text-stone">Выход</span>
+                <strong class="text-sm font-bold text-bark">{receta.data.porciones}</strong>
+              </div>
+              <div class="p-2.5 border-b lg:border-r-0 sm:border-r border-bark/20">
+                <span class="block text-[10px] uppercase tracking-wider text-stone">Время</span>
+                <strong class="text-sm font-bold text-bark">{receta.data.tiempo}</strong>
+              </div>
+              <div class="p-2.5 border-r border-bark/20">
+                <span class="block text-[10px] uppercase tracking-wider text-stone">Температура</span>
+                <strong class="text-sm font-bold text-bark">{receta.data.temperatura || 'По рецепту'}</strong>
+              </div>
+              <div class="p-2.5">
+                <span class="block text-[10px] uppercase tracking-wider text-stone">Выпечка</span>
+                <strong class="text-sm font-bold text-bark">{receta.data.horneado || '—'}</strong>
+              </div>
+            </div>
+
+            <div>
+              <h2 class="font-sans text-xs font-bold uppercase tracking-widest text-bark pb-2 border-b-2 border-bark">
+                Ингредиенты ({receta.data.porciones})
+              </h2>
+              {tieneTabla ? (
+                <table class="w-full text-left border-collapse mt-1">
+                  <thead>
+                    <tr class="border-b border-bark/30 text-[10px] uppercase tracking-wider text-stone">
+                      <th class="py-2 pr-2">Ингредиент</th>
+                      <th class="py-2 px-2 whitespace-nowrap">Кол-во</th>
+                      <th class="py-2 pl-2">Примечание</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-bark/15 text-xs">
+                    {receta.data.ingredientesTabla!.map((row) => (
+                      <tr>
+                        <td class="py-2 pr-2 font-semibold text-bark align-top">{row.nombre}</td>
+                        <td class="py-2 px-2 font-medium text-chernozem whitespace-nowrap align-top">{row.cantidad}</td>
+                        <td class="py-2 pl-2 text-stone leading-snug align-top">{row.nota || ''}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <ul class="mt-3 space-y-1.5 text-xs text-chernozem">
+                  {[...receta.data.ingredientesGranja, ...(receta.data.ingredientesBase || [])].map((item) => (
+                    <li class="border-b border-bark/10 pb-1.5">• {item}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {receta.data.secretos && receta.data.secretos.length > 0 && (
+              <div class="border border-bark/40 bg-sand/60 p-4">
+                <h3 class="font-sans text-xs font-bold uppercase tracking-widest text-bark mb-2.5">
+                  Секреты кондитера
+                </h3>
+                <ul class="space-y-2.5 text-xs text-chernozem leading-relaxed">
+                  {receta.data.secretos.map((sec) => (
+                    <li>
+                      • <strong class="text-bark">{sec.titulo}:</strong> {sec.texto}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div class="bg-forest text-cream p-4 rounded-xl">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-parchment flex items-center gap-1.5 mb-1.5">
+                <Sprout class="w-3.5 h-3.5 text-amber" /> Продукты с нашей фермы
+              </span>
+              <p class="text-xs text-cream/85 mb-3">{listaPedido}</p>
+              <button
+                type="button"
+                data-order-item={`Продукты для рецепта «${receta.data.title}»: ${listaPedido}`}
+                class="open-order-modal w-full inline-flex items-center justify-center gap-2 bg-amber hover:bg-amber-dark text-white font-medium text-xs py-2.5 px-3 rounded-lg cursor-pointer transition-colors"
+              >
+                <ShoppingBag class="w-3.5 h-3.5" /> Заказать свежие продукты
+              </button>
+            </div>
+          </aside>
+
+          <section class="lg:col-span-7">
+            <h2 class="font-sans text-xs font-bold uppercase tracking-widest text-bark pb-2 border-b-2 border-bark mb-5">
+              Пошаговое приготовление
+            </h2>
+            <article class="text-sm sm:text-base text-chernozem leading-relaxed [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-4 [&_ol_li]:pl-1 [&_ol_li::marker]:font-bold [&_ol_li::marker]:text-bark [&_strong]:text-bark [&_em]:text-stone [&_h3]:hidden">
+              <Content />
+            </article>
+          </section>
+        </div>
       </div>
-      <h1 class="text-3xl sm:text-5xl font-bold text-parchment mt-3 leading-tight">{receta.data.title}</h1>
     </div>
-  </header>
-
-  <main class="flex-1 max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-      <div class="bg-forest text-cream rounded-2xl p-5">
-        <h2 class="text-xl font-bold text-parchment flex items-center gap-2 mb-3">
-          <Sprout class="w-5 h-5 text-amber" /> Продукты с нашей фермы
-        </h2>
-        <ul class="space-y-2 text-sm text-cream/95 mb-5">
-          {receta.data.ingredientesGranja.map((i) => <li>• {i}</li>)}
-        </ul>
-        <button
-          type="button"
-          data-order-item={`Продукты для рецепта «${receta.data.title}»: ${listaPedido}`}
-          class="open-order-modal w-full inline-flex items-center justify-center gap-2 bg-amber hover:bg-amber-dark text-white font-medium text-xs py-3 px-4 rounded-xl cursor-pointer transition-colors"
-        >
-          <ShoppingBag class="w-4 h-4" /> Заказать эти продукты у нас
-        </button>
-      </div>
-
-      <div class="bg-sand border border-bark/10 rounded-2xl p-5">
-        <h2 class="text-xl font-bold text-bark mb-3">Остальные ингредиенты</h2>
-        <ul class="space-y-2 text-sm text-chernozem">
-          {receta.data.ingredientesBase.map((i) => <li>• {i}</li>)}
-        </ul>
-      </div>
-    </div>
-
-    <article class="space-y-4 text-base text-chernozem leading-relaxed [&_h3]:text-2xl [&_h3]:font-bold [&_h3]:text-bark [&_h3]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-3 [&_strong]:text-bark">
-      <Content />
-    </article>
   </main>
-  <OrderModal />
 </BaseLayout>

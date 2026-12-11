@@ -88,13 +88,25 @@ const recetas = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/recetas' }),
   schema: z.object({
     title: z.string(),
+    subtituloCinta: z.string().optional(),
     categoriaSlug: z.string(),
     tiempo: z.string(),
     porciones: z.string(),
+    temperatura: z.string().optional(),
+    horneado: z.string().optional(),
     excerpt: z.string(),
     image: z.string().optional(),
     ingredientesGranja: z.array(z.string()),
-    ingredientesBase: z.array(z.string()),
+    ingredientesBase: z.array(z.string()).optional(),
+    ingredientesTabla: z.array(z.object({
+      nombre: z.string(),
+      cantidad: z.string(),
+      nota: z.string().optional(),
+    })).optional(),
+    secretos: z.array(z.object({
+      titulo: z.string(),
+      texto: z.string(),
+    })).optional(),
     orden: z.number(),
   }),
 });

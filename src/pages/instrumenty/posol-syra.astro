@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ArrowLeft } from 'lucide-astro';
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title="Калькулятор посолки сыра и приготовления рассола — Сыроварня Козетт">
+  <header class="bg-bark text-cream py-8 px-4 sm:px-6">
+    <div class="max-w-4xl mx-auto">
+      <a href={`${base}/instrumenty/`} class="inline-flex items-center gap-2 text-sm text-parchment hover:text-amber">
+        <ArrowLeft class="w-4 h-4" /> Все инструменты
+      </a>
+      <h1 class="text-3xl sm:text-4xl font-bold text-parchment mt-4">Калькулятор посолки сыра и рассола</h1>
+      <p class="text-sm text-cream/80 mt-2">Точный расчёт граммов соли для сухого посола, времени выдержки в рассоле и пропорций свежего рассола.</p>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <div class="bg-sand/80 border border-bark/15 rounded-2xl p-6 space-y-5">
+      <h2 class="text-2xl font-bold text-bark">1. Расчёт посола головки сыра</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-stone mb-1.5">Вес одной головки сыра (граммы)</label>
+          <input type="number" id="s-weight" value="800" min="50" max="20000" class="w-full bg-cream border border-bark/20 rounded-xl px-4 py-3 text-sm text-bark" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-stone mb-1.5">Тип сыра</label>
+          <select id="s-type" class="w-full bg-cream border border-bark/20 rounded-xl px-4 py-3 text-sm text-bark">
+            <option value="fresh">Свежий / лактик / Кесо Пасьего (1,5% соли • ~60 мин/100 г)</option>
+            <option value="soft">Мягкий с плесенью / мытой коркой (1,8% соли • ~45 мин/100 г)</option>
+            <option value="semi">Полутвёрдый / Хаварти / Качотта (2,0% соли • ~55 мин/100 г)</option>
+            <option value="hard">Твёрдый / Тет-де-Муан / Канталь (2,2% соли • ~75 мин/100 г)</option>
+            <option value="filata">Вытяжной / Сулугуни / Косичка (2,0% соли • ~40 мин/100 г)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+        <div class="bg-bark text-cream rounded-xl p-5">
+          <span class="text-xs uppercase tracking-wider text-amber block">Вариант А: Сухой посол</span>
+          <strong id="out-dry-salt" class="text-3xl font-bold text-parchment block mt-1">16 г соли</strong>
+          <p id="out-dry-tip" class="text-xs text-cream/80 mt-2 leading-relaxed">Разделите пополам: 8 г на верхнюю грань и бока, через 6–8 ч переверните и нанесите 8 г на вторую сторону.</p>
+        </div>
+        <div class="bg-forest text-cream rounded-xl p-5">
+          <span class="text-xs uppercase tracking-wider text-parchment/80 block">Вариант Б: В 18–20% рассоле (10–12 °C)</span>
+          <strong id="out-brine-time" class="text-3xl font-bold text-white block mt-1">7 ч 20 мин</strong>
+          <p id="out-brine-tip" class="text-xs text-cream/90 mt-2 leading-relaxed">Переверните головку ровно в середине времени (через 3 ч 40 мин) или присыпьте верх щепоткой сухой соли.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-sand/80 border border-bark/15 rounded-2xl p-6 space-y-4">
+      <h2 class="text-2xl font-bold text-bark">2. Приготовление свежего 20% рассола (чтобы не осклизла корка)</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-stone mb-1.5">Объём воды (литры)</label>
+          <input type="number" id="b-liters" value="2" min="0.5" max="50" step="0.5" class="w-full bg-cream border border-bark/20 rounded-xl px-4 py-2.5 text-sm text-bark" />
+        </div>
+        <div class="bg-cream border border-bark/10 rounded-xl p-3 text-center">
+          <span class="text-[11px] text-stone block">Не йодированная соль</span>
+          <strong id="b-salt" class="text-lg font-bold text-bark">440 г</strong>
+        </div>
+        <div class="bg-cream border border-bark/10 rounded-xl p-3 text-center">
+          <span class="text-[11px] text-stone block">Хлористый кальций (10%)</span>
+          <strong id="b-cacl" class="text-lg font-bold text-forest">20 мл (или 2 г сух.)</strong>
+        </div>
+        <div class="bg-cream border border-bark/10 rounded-xl p-3 text-center">
+          <span class="text-[11px] text-stone block">Уксус столовый 9% (для рН)</span>
+          <strong id="b-acid" class="text-lg font-bold text-amber-dark">3 мл (~0,5 ч. л.)</strong>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-xs text-stone bg-sand/50 border border-bark/10 rounded-xl p-4 leading-relaxed">
+      <strong class="text-bark">Примечание:</strong> Используйте только каменную или морскую <strong>не йодированную</strong> соль. В свежий рассол обязательно добавляется хлористый кальций и немного уксуса (до рН ~5,2), иначе рассол «вытянет» кальций из поверхности сыра и корка станет мягкой и скользкой.
+    </p>
+  </main>
+</BaseLayout>
+
+<script>
+  const wIn = document.getElementById('s-weight') as HTMLInputElement;
+  const tSel = document.getElementById('s-type') as HTMLSelectElement;
+  const litIn = document.getElementById('b-liters') as HTMLInputElement;
+
+  const cfg: Record<string, { pct: number; minPer100: number }> = {
+    fresh: { pct: 1.5, minPer100: 55 },
+    soft: { pct: 1.8, minPer100: 45 },
+    semi: { pct: 2.0, minPer100: 55 },
+    hard: { pct: 2.2, minPer100: 75 },
+    filata: { pct: 2.0, minPer100: 40 },
+  };
+
+  const fmtTime = (mins: number) => {
+    const h = Math.floor(mins / 60);
+    const m = Math.round(mins % 60);
+    return h > 0 ? `${h} ч ${m} мин` : `${m} мин`;
+  };
+
+  function calcSalt() {
+    const w = Math.max(50, Number(wIn.value) || 500);
+    const p = cfg[tSel.value] || cfg.semi;
+    const saltG = Math.round((w * p.pct) / 100);
+    const halfG = (saltG / 2).toFixed(1).replace('.0', '');
+    const totalMins = Math.round((w / 100) * p.minPer100);
+
+    document.getElementById('out-dry-salt')!.textContent = `${saltG} г соли (${p.pct}%)`;
+    document.getElementById('out-dry-tip')!.textContent = `Нанесите ${halfG} г на верхнюю грань и бока, через 6–8 ч переверните и нанесите оставшиеся ${halfG} г на вторую сторону.`;
+    document.getElementById('out-brine-time')!.textContent = fmtTime(totalMins);
+    document.getElementById('out-brine-tip')!.textContent = `Температура рассола 10–12 °C. Переверните сыр в середине цикла (через ${fmtTime(totalMins / 2)}) или присыпьте верх щепоткой соли.`;
+  }
+
+  function calcBrine() {
+    const l = Math.max(0.5, Number(litIn.value) || 2);
+    document.getElementById('b-salt')!.textContent = `${Math.round(l * 220)} г`;
+    document.getElementById('b-cacl')!.textContent = `${Math.round(l * 10)} мл (или ${(l * 1).toFixed(1)} г сух.)`;
+    document.getElementById('b-acid')!.textContent = `${(l * 1.5).toFixed(1)} мл`;
+  }
+
+  wIn?.addEventListener('input', calcSalt);
+  tSel?.addEventListener('change', calcSalt);
+  litIn?.addEventListener('input', calcBrine);
+  calcSalt();
+  calcBrine();
+</script>

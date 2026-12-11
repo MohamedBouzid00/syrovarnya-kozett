@@ -1,0 +1,25 @@
+---
+import { FARM_CONFIG } from '../../data/farm-config';
+const base = import.meta.env.BASE_URL;
+---
+
+<footer class="bg-bark text-cream/80 py-10 px-4 sm:px-6 border-t border-parchment/15 mt-auto">
+  <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+    <a href={`${base}/`} class="flex items-center gap-3">
+      <img src={`${base}/images/logo/logo-kozett.png`} alt={FARM_CONFIG.name} class="w-10 h-10 rounded-lg object-cover border border-parchment/20" />
+      <div>
+        <strong class="text-parchment text-sm block">{FARM_CONFIG.name}</strong>
+        <span>{FARM_CONFIG.location}</span>
+      </div>
+    </a>
+    <div class="flex flex-wrap justify-center gap-4 text-cream/80">
+      <a href={`${base}/katalog/`} class="hover:text-amber transition-colors">Лавка</a>
+      <a href={`${base}/vizity/`} class="hover:text-amber transition-colors">Визиты</a>
+      <a href={`${base}/nasha-ferma/`} class="hover:text-amber transition-colors">Наша ферма</a>
+      <a href={`${base}/retsepty/`} class="hover:text-amber transition-colors">Рецепты</a>
+      <a href={`${base}/instrumenty/`} class="hover:text-amber transition-colors">Калькуляторы</a>
+      <a href={`${base}/#faq`} class="hover:text-amber transition-colors">FAQ</a>
+      <a href={`${base}/#blog`} class="hover:text-amber transition-colors">Блог</a>
+    </div>
+  </div>
+</footer>

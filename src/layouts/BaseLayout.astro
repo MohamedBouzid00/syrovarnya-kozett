@@ -1,6 +1,9 @@
 ---
 import '../styles/global.css';
 import { FARM_CONFIG } from '../data/farm-config';
+import Navbar from '../components/ui/Navbar.astro';
+import Footer from '../components/ui/Footer.astro';
+import OrderModal from '../components/contact/OrderModal.astro';
 
 interface Props {
   title?: string;
@@ -39,12 +42,22 @@ const schemaOrg = {
     <link rel="preconnect" href="https://googleapis.com" />
     <link rel="preconnect" href="https://gstatic.com" crossorigin />
     <link
-      href="https://googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap"
+      href="https://googleapis.com"
       rel="stylesheet"
     />
+    <slot name="head" />
     <script type="application/ld+json" set:html={JSON.stringify(schemaOrg)} />
   </head>
   <body class="min-h-screen flex flex-col antialiased selection:bg-amber/20 selection:text-bark">
+    <div class="bg-bark text-cream pt-6 px-4 sm:px-6">
+      <div class="max-w-6xl mx-auto">
+        <Navbar />
+      </div>
+    </div>
+
     <slot />
+
+    <Footer />
+    <OrderModal />
   </body>
 </html>

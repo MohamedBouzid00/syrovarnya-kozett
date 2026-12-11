@@ -9,7 +9,7 @@ const recetas = (await getCollection('recetas')).sort((a, b) => a.data.orden - b
 const catMap = Object.fromEntries(categorias.map((c) => [c.data.slug, c.data.nombre]));
 ---
 
-<BaseLayout title="Деревенские рецепты Сыроварни Козетт — Хлеб, десерты и блюда с сыром">
+<BaseLayout title="Деревенские рецепты Сыроварни Козетт — Хлеб, сыроделие и десерты">
   <header class="bg-bark text-cream py-10 px-4 sm:px-6">
     <div class="max-w-6xl mx-auto">
       <a href={`${base}/`} class="inline-flex items-center gap-2 text-sm text-parchment hover:text-amber">
@@ -17,7 +17,7 @@ const catMap = Object.fromEntries(categorias.map((c) => [c.data.slug, c.data.nom
       </a>
       <span class="block text-xs font-semibold uppercase tracking-widest text-amber mt-6">Проверено на нашей кухне</span>
       <h1 class="text-3xl sm:text-5xl font-bold text-parchment mt-2">Деревенская книга рецептов</h1>
-      <p class="text-sm sm:text-base text-cream/85 max-w-2xl mt-3">Домашний хлеб на сыворотке, выпечка с липецким мёдом и простые блюда из продуктов нашей фермы.</p>
+      <p class="text-sm sm:text-base text-cream/85 max-w-2xl mt-3">Заквасочный хлеб, ремесленное сыроделие, карамель и блюда из продуктов нашей фермы.</p>
     </div>
   </header>
 
@@ -32,12 +32,14 @@ const catMap = Object.fromEntries(categorias.map((c) => [c.data.slug, c.data.nom
         </button>
       ))}
     </div>
-
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="recipes-grid">
-      {recetas.map((rec) => {
+      {recetas.map((rec, index) => {
         const imgSrc = rec.data.image ? `${base}/${rec.data.image}` : `${base}/images/logo/logo-kozett.png`;
         return (
-          <article data-category={rec.data.categoriaSlug} class="recipe-card group bg-sand/75 border border-bark/10 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-amber/50 transition-all shadow-xs">
+          <article
+            data-category={rec.data.categoriaSlug}
+            class={`recipe-card group bg-sand/75 border border-bark/10 rounded-2xl overflow-hidden flex-col justify-between hover:border-amber/50 transition-all shadow-xs ${index < 9 ? 'flex' : 'hidden'}`}
+          >
             <div>
               <div class="relative aspect-video bg-bark/10 overflow-hidden">
                 <img
@@ -56,14 +58,14 @@ const catMap = Object.fromEntries(categorias.map((c) => [c.data.slug, c.data.nom
                 <span class="text-xs text-stone inline-flex items-center gap-1 mb-2">
                   <Clock class="w-3.5 h-3.5 text-amber-dark" /> {rec.data.tiempo}
                 </span>
-                <h2 class="text-2xl font-bold text-bark mb-2 leading-snug">{rec.data.title}</h2>
-                <p class="text-sm text-stone leading-relaxed mb-4">{rec.data.excerpt}</p>
+                <h2 class="text-xl font-bold text-bark mb-2 leading-snug">{rec.data.title}</h2>
+                <p class="text-xs text-stone leading-relaxed mb-4 line-clamp-3">{rec.data.excerpt}</p>
                 <div class="bg-cream/90 rounded-xl p-3 border border-bark/5 mb-4">
                   <span class="text-[11px] font-semibold uppercase text-amber-dark flex items-center gap-1 mb-1">
                     <Sprout class="w-3.5 h-3.5" /> Из продуктов фермы:
                   </span>
                   <ul class="text-xs text-chernozem space-y-1">
-                    {rec.data.ingredientesGranja.map((ing) => <li>• {ing}</li>)}
+                    {rec.data.ingredientesGranja.slice(0, 2).map((ing) => <li>• {ing}</li>)}
                   </ul>
                 </div>
               </div>
@@ -71,7 +73,7 @@ const catMap = Object.fromEntries(categorias.map((c) => [c.data.slug, c.data.nom
 
             <div class="px-6 pb-6">
               <a href={`${base}/retsepty/${rec.id}/`} class="inline-flex items-center justify-between w-full pt-3 border-t border-bark/10 text-sm font-semibold text-bark hover:text-amber-dark">
-                <span>Открыть рецепт</span>
+                <span>Открыть техкарту</span>
                 <ArrowRight class="w-4 h-4" />
               </a>
             </div>
@@ -79,27 +81,92 @@ const catMap = Object.fromEntries(categorias.map((c) => [c.data.slug, c.data.nom
         );
       })}
     </div>
+
+    <div id="pagination-bar" class="mt-10 pt-6 border-t border-bark/15 flex flex-wrap items-center justify-between gap-4">
+      <span id="page-info" class="text-xs text-stone">Страница 1</span>
+      <div id="page-buttons" class="flex flex-wrap items-center gap-1.5"></div>
+    </div>
   </main>
 </BaseLayout>
-
 <script>
-  const btns = document.querySelectorAll('.filter-btn');
-  const cards = document.querySelectorAll('.recipe-card');
+  const PER_PAGE = 9;
+  let currentCat = 'all';
+  let currentPage = 1;
 
-  btns.forEach((btn) => {
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const allCards = Array.from(document.querySelectorAll('.recipe-card')) as HTMLElement[];
+  const pageBtnsBox = document.getElementById('page-buttons');
+  const pageInfo = document.getElementById('page-info');
+  const gridTop = document.getElementById('recipe-filters');
+
+  function renderPage(scrollToTop = false) {
+    const filtered = allCards.filter(
+      (c) => currentCat === 'all' || c.getAttribute('data-category') === currentCat
+    );
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+    if (currentPage > totalPages) currentPage = 1;
+
+    const start = (currentPage - 1) * PER_PAGE;
+    const end = start + PER_PAGE;
+
+    allCards.forEach((c) => {
+      c.classList.add('hidden');
+      c.classList.remove('flex');
+    });
+
+    filtered.slice(start, end).forEach((c) => {
+      c.classList.remove('hidden');
+      c.classList.add('flex');
+    });
+
+    if (pageInfo) {
+      pageInfo.textContent = `Страница ${currentPage} из ${totalPages} • Показано ${Math.min(end, filtered.length)} из ${filtered.length} рецептов`;
+    }
+
+    if (pageBtnsBox) {
+      pageBtnsBox.innerHTML = '';
+      if (totalPages > 1) {
+        const makeBtn = (label: string, page: number, active = false, disabled = false) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = label;
+          b.disabled = disabled;
+          b.className = active
+            ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-bark text-parchment'
+            : 'px-3.5 py-2 rounded-xl text-xs font-medium bg-sand text-bark border border-bark/10 hover:bg-bark/10 disabled:opacity-40 cursor-pointer';
+          b.addEventListener('click', () => {
+            currentPage = page;
+            renderPage(true);
+          });
+          return b;
+        };
+
+        pageBtnsBox.appendChild(makeBtn('← Назад', currentPage - 1, false, currentPage === 1));
+        for (let p = 1; p <= totalPages; p++) {
+          pageBtnsBox.appendChild(makeBtn(String(p), p, p === currentPage));
+        }
+        pageBtnsBox.appendChild(makeBtn('Вперёд →', currentPage + 1, false, currentPage === totalPages));
+      }
+    }
+
+    if (scrollToTop && gridTop) {
+      gridTop.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const cat = btn.getAttribute('data-cat');
-      btns.forEach((b) => {
+      currentCat = btn.getAttribute('data-cat') || 'all';
+      currentPage = 1;
+      filterBtns.forEach((b) => {
         b.classList.remove('bg-bark', 'text-parchment');
         b.classList.add('bg-sand', 'text-bark');
       });
       btn.classList.remove('bg-sand', 'text-bark');
       btn.classList.add('bg-bark', 'text-parchment');
-
-      cards.forEach((card) => {
-        const el = card as HTMLElement;
-        el.style.display = (cat === 'all' || el.getAttribute('data-category') === cat) ? 'flex' : 'none';
-      });
+      renderPage(false);
     });
   });
+
+  renderPage(false);
 </script>

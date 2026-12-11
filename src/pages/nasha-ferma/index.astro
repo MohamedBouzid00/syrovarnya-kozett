@@ -1,7 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import OrderModal from '../../components/contact/OrderModal.astro';
 import { ArrowLeft, Heart, Sparkles, CalendarHeart } from 'lucide-astro';
 
 const base = import.meta.env.BASE_URL;
@@ -84,7 +83,6 @@ const zonas = ['Козий двор', 'Корова и птичник', 'Пас�
       })}
     </div>
   </main>
-  <OrderModal />
 </BaseLayout>
 
 <script>
