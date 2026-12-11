@@ -21,8 +21,16 @@ const base = import.meta.env.BASE_URL;
         <div>
           <label class="block text-xs font-semibold uppercase text-stone mb-1.5">Порода / тип</label>
           <select id="r-breed" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm text-bark">
-            <option value="nubian">Англо-нубийская</option>
+            <option value="heavy">Англо-нубийская</option>
             <option value="dwarf">Камерунская / нигерийская карликовая</option>
+            <option value="std">Зааненская</option>
+            <option value="std">Альпийская</option>
+            <option value="std">Чешская бурая</option>
+            <option value="std">Ламанча</option>
+            <option value="std">Тоггенбургская</option>
+            <option value="heavy">Камори / гулаби</option>
+            <option value="heavy">Мурсиано-гранадина</option>
+            <option value="std">Русская белая / беспородная / помесь</option>
           </select>
         </div>
         <div>
@@ -89,7 +97,7 @@ const base = import.meta.env.BASE_URL;
     const state = (document.getElementById('r-state') as HTMLSelectElement).value;
 
     const factorMap: Record<string, number> = { maint: 5, lact2: 12, lact4: 16, preg: 11, buck: 8, kid: 10 };
-    const breedMod = breed === 'dwarf' ? 0.85 : 1.0;
+    const breedMod = breed === 'dwarf' ? 0.85 : breed === 'heavy' ? 1.05 : 1.0;
     const totalGrams = Math.round(weight * (factorMap[state] || 8) * breedMod);
     const hayKg = ((weight * 0.035)).toFixed(1);
 
