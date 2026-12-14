@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import RecommendedGear from '../../components/ui/RecommendedGear.astro';
 import { ArrowLeft } from 'lucide-astro';
 const base = import.meta.env.BASE_URL;
 ---
@@ -33,6 +34,7 @@ const base = import.meta.env.BASE_URL;
 
       <div id="temp-warning" class="mt-5 bg-bark text-cream rounded-xl p-4 text-xs leading-relaxed"></div>
     </div>
+    <RecommendedGear categoria="syrodelie" />
   </main>
 </BaseLayout>
 

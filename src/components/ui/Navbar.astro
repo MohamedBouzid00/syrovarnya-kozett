@@ -7,8 +7,8 @@ const links = [
   { href: `${base}/vizity/`, label: 'Визиты' },
   { href: `${base}/nasha-ferma/`, label: 'Наша ферма' },
   { href: `${base}/retsepty/`, label: 'Рецепты' },
-  { href: `${base}/instrumenty/`, label: 'Калькуляторы' },
-  { href: `${base}/#blog`, label: 'Блог' },
+  { href: `${base}/instrumenty/`, label: 'Сыроделам' },
+  { href: `${base}/blog/`, label: 'Журнал' },
 ];
 ---
 
@@ -26,14 +26,14 @@ const links = [
       {links.map((l) => (
         <a href={l.href} class="text-cream/85 hover:text-parchment transition-colors">{l.label}</a>
       ))}
-      <button type="button" data-order-item="Общий вопрос" class="open-order-modal bg-amber hover:bg-amber-dark text-white font-medium px-4 py-2 rounded-xl cursor-pointer transition-colors">
-        Связаться
+      <button type="button" data-order-item="Заказ продукции / запись на визит" class="open-order-modal bg-amber hover:bg-amber-dark text-white font-medium px-4 py-2 rounded-xl cursor-pointer transition-colors">
+        Заказать / Визит
       </button>
     </div>
 
     <div class="flex items-center gap-2 lg:hidden">
-      <button type="button" data-order-item="Общий вопрос" class="open-order-modal bg-amber text-white text-xs font-medium px-3 py-2 rounded-xl cursor-pointer">
-        Связаться
+      <button type="button" data-order-item="Заказ продукции / запись на визит" class="open-order-modal bg-amber text-white text-xs font-medium px-3 py-2 rounded-xl cursor-pointer">
+        Заказать
       </button>
       <button type="button" id="mobile-menu-btn" aria-label="Открыть меню" aria-expanded="false" class="p-2 rounded-xl bg-white/10 text-parchment hover:bg-white/20 cursor-pointer">
         <Menu id="icon-open" class="w-6 h-6" />

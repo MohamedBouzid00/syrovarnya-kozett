@@ -1,0 +1,51 @@
+---
+import { AFFILIATE_GEAR } from '../../data/affiliate-gear';
+import { Wrench, ExternalLink } from 'lucide-astro';
+
+interface Props {
+  categoria?: string;
+  limit?: number;
+}
+
+const { categoria = 'syrodelie', limit = 3 } = Astro.props;
+
+const catValida = (['syrodelie', 'hleb', 'deserty', 'myaso', 'kozy'].includes(categoria)
+  ? categoria
+  : 'syrodelie') as 'syrodelie' | 'hleb' | 'deserty' | 'myaso' | 'kozy';
+
+const items = AFFILIATE_GEAR.filter((g) => g.categoria === catValida).slice(0, limit);
+---
+
+{items.length > 0 && (
+  <section class="mt-8 bg-sand/70 border border-bark/15 rounded-2xl p-5 sm:p-6 print:hidden">
+    <div class="flex items-center justify-between gap-2 mb-4">
+      <h3 class="font-sans text-xs font-bold uppercase tracking-widest text-bark flex items-center gap-2">
+        <Wrench class="w-4 h-4 text-amber-dark" /> Инвентарь и ингредиенты, которыми пользуемся мы
+      </h3>
+      <span class="text-[11px] text-stone hidden sm:inline">Для домашних мастеров</span>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {items.map((item) => (
+        <a
+          href={item.url}
+          target="_blank"
+          rel="nofollow sponsored noopener noreferrer"
+          class="group bg-cream border border-bark/10 hover:border-amber/60 rounded-xl p-4 flex flex-col justify-between transition-all"
+        >
+          <div>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-forest bg-forest/10 px-2 py-0.5 rounded">
+              {item.tienda}
+            </span>
+            <h4 class="font-sans font-bold text-sm text-bark mt-2 group-hover:text-amber-dark transition-colors">
+              {item.titulo}
+            </h4>
+            <p class="text-xs text-stone mt-1.5 leading-relaxed">{item.descripcion}</p>
+          </div>
+          <span class="inline-flex items-center gap-1 text-xs font-semibold text-amber-dark mt-3 pt-2 border-t border-bark/10">
+            Посмотреть вариант <ExternalLink class="w-3.5 h-3.5" />
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+)}

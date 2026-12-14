@@ -13,7 +13,7 @@
   --color-amber-dark: #A66E28;   /* Ámbar tostado hover */
   --color-parchment: #E5D7B7;    /* Crema dorado del grabado del logo */
 
-  --font-serif: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-serif: Georgia, serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
 }
 

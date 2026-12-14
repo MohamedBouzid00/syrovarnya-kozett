@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import RecommendedGear from '../../components/ui/RecommendedGear.astro';
 import { ArrowLeft } from 'lucide-astro';
 const base = import.meta.env.BASE_URL;
 ---
@@ -74,6 +75,7 @@ const base = import.meta.env.BASE_URL;
     <p class="text-xs text-stone bg-sand/50 border border-bark/10 rounded-xl p-4 leading-relaxed">
       <strong class="text-bark">Примечание:</strong> Используйте только каменную или морскую <strong>не йодированную</strong> соль. В свежий рассол обязательно добавляется хлористый кальций и немного уксуса (до рН ~5,2), иначе рассол «вытянет» кальций из поверхности сыра и корка станет мягкой и скользкой.
     </p>
+    <RecommendedGear categoria="syrodelie" />
   </main>
 </BaseLayout>
 

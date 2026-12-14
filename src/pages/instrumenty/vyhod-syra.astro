@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import RecommendedGear from '../../components/ui/RecommendedGear.astro';
 import { ArrowLeft } from 'lucide-astro';
 const base = import.meta.env.BASE_URL;
 ---
@@ -65,6 +66,7 @@ const base = import.meta.env.BASE_URL;
     <p class="mt-6 text-xs text-stone bg-sand/50 border border-bark/10 rounded-xl p-4 leading-relaxed">
       <strong class="text-bark">Примечание:</strong> Расчёт носит ориентировочный характер. Фактический выход сыра зависит от сезона года, стадии лактации, содержания белка (казеина) и жира в молоке, а также выбранной технологии сыроделия.
     </p>
+    <RecommendedGear categoria="syrodelie" />
   </main>
 </BaseLayout>
 

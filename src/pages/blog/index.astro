@@ -1,0 +1,121 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ArrowLeft, Calendar, ArrowRight } from 'lucide-astro';
+
+const base = import.meta.env.BASE_URL;
+const posts = (await getCollection('blog')).sort(
+  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
+);
+---
+
+<BaseLayout title="Журнал Сыроварни Козетт — О сыре, ферме и ремесле">
+  <header class="bg-bark text-cream py-10 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto">
+      <a href={`${base}/`} class="inline-flex items-center gap-2 text-sm text-parchment hover:text-amber">
+        <ArrowLeft class="w-4 h-4" /> На главную фермы
+      </a>
+      <span class="block text-xs font-semibold uppercase tracking-widest text-amber mt-6">Сыроварня Козетт • Липецкая область</span>
+      <h1 class="text-3xl sm:text-5xl font-bold text-parchment mt-2">Журнал о живом сыре и жизни на хуторе</h1>
+      <p class="text-sm sm:text-base text-cream/85 max-w-2xl mt-3">Культура ремесленного сыра, выходные с детьми на ферме, домашняя кухня и практика сыроделия.</p>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-10">
+    <div class="flex flex-wrap gap-2 mb-8" id="blog-filters">
+      <button type="button" data-cat="all" class="bfilter-btn bg-bark text-parchment text-sm font-medium px-4 py-2 rounded-xl cursor-pointer transition-colors">
+        Все статьи ({posts.length})
+      </button>
+      <button type="button" data-cat="О ферме и вкусе сыра" class="bfilter-btn bg-sand hover:bg-bark/10 text-bark text-sm font-medium px-4 py-2 rounded-xl border border-bark/10 cursor-pointer transition-colors">
+        О ферме и вкусе сыра
+      </button>
+      <button type="button" data-cat="Домашняя кухня" class="bfilter-btn bg-sand hover:bg-bark/10 text-bark text-sm font-medium px-4 py-2 rounded-xl border border-bark/10 cursor-pointer transition-colors">
+        Домашняя кухня
+      </button>
+      <button type="button" data-cat="Практика сыродела и пекаря" class="bfilter-btn bg-sand hover:bg-bark/10 text-bark text-sm font-medium px-4 py-2 rounded-xl border border-bark/10 cursor-pointer transition-colors">
+        Практика сыродела и пекаря
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="blog-grid">
+      {posts.map((post, i) => (
+        <article
+          data-category={post.data.category}
+          class={`blog-card bg-sand/75 border border-bark/10 rounded-2xl p-6 flex-col justify-between hover:border-amber/50 transition-all shadow-xs ${i < 6 ? 'flex' : 'hidden'}`}
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2 text-xs text-stone mb-3">
+              <span class="font-semibold text-forest bg-forest/10 px-2.5 py-0.5 rounded-md">{post.data.category}</span>
+              <span class="inline-flex items-center gap-1"><Calendar class="w-3.5 h-3.5" /> {post.data.date}</span>
+            </div>
+            <h2 class="text-xl font-bold text-bark mb-2.5 leading-snug">{post.data.title}</h2>
+            <p class="text-xs sm:text-sm text-stone leading-relaxed mb-4">{post.data.excerpt}</p>
+          </div>
+          <a href={`${base}/blog/${post.id}/`} class="inline-flex items-center justify-between w-full pt-3 border-t border-bark/10 text-sm font-semibold text-bark hover:text-amber-dark">
+            <span>Читать статью</span>
+            <ArrowRight class="w-4 h-4" />
+          </a>
+        </article>
+      ))}
+    </div>
+
+    <div class="mt-10 pt-6 border-t border-bark/15 flex flex-wrap items-center justify-between gap-4">
+      <span id="bpage-info" class="text-xs text-stone">Страница 1</span>
+      <div id="bpage-buttons" class="flex flex-wrap items-center gap-1.5"></div>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  const PER_PAGE = 6;
+  let currentCat = 'all';
+  let currentPage = 1;
+
+  const btns = document.querySelectorAll('.bfilter-btn');
+  const cards = Array.from(document.querySelectorAll('.blog-card')) as HTMLElement[];
+  const pageBox = document.getElementById('bpage-buttons');
+  const info = document.getElementById('bpage-info');
+
+  function renderBlog(scroll = false) {
+    const filtered = cards.filter((c) => currentCat === 'all' || c.getAttribute('data-category') === currentCat);
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+    if (currentPage > totalPages) currentPage = 1;
+
+    const start = (currentPage - 1) * PER_PAGE;
+    const end = start + PER_PAGE;
+
+    cards.forEach((c) => { c.classList.add('hidden'); c.classList.remove('flex'); });
+    filtered.slice(start, end).forEach((c) => { c.classList.remove('hidden'); c.classList.add('flex'); });
+
+    if (info) info.textContent = `Страница ${currentPage} из ${totalPages} • Статей: ${filtered.length}`;
+    if (pageBox) {
+      pageBox.innerHTML = '';
+      if (totalPages > 1) {
+        for (let p = 1; p <= totalPages; p++) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = String(p);
+          b.className = p === currentPage
+            ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-bark text-parchment'
+            : 'px-3.5 py-2 rounded-xl text-xs font-medium bg-sand text-bark border border-bark/10 hover:bg-bark/10 cursor-pointer';
+          b.addEventListener('click', () => { currentPage = p; renderBlog(true); });
+          pageBox.appendChild(b);
+        }
+      }
+    }
+    if (scroll) document.getElementById('blog-filters')?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentCat = btn.getAttribute('data-cat') || 'all';
+      currentPage = 1;
+      btns.forEach((b) => { b.classList.remove('bg-bark', 'text-parchment'); b.classList.add('bg-sand', 'text-bark'); });
+      btn.classList.remove('bg-sand', 'text-bark');
+      btn.classList.add('bg-bark', 'text-parchment');
+      renderBlog(false);
+    });
+  });
+
+  renderBlog(false);
+</script>

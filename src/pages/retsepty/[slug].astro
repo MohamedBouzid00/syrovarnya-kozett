@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import RecommendedGear from '../../components/ui/RecommendedGear.astro';
 import { ArrowLeft, Sprout, ShoppingBag, Printer } from 'lucide-astro';
 
 export async function getStaticPaths() {
@@ -144,5 +145,6 @@ const tieneTabla = receta.data.ingredientesTabla && receta.data.ingredientesTabl
         </div>
       </div>
     </div>
+    <RecommendedGear categoria={receta.data.categoriaSlug} />
   </main>
 </BaseLayout>
