@@ -4,6 +4,7 @@ import { FARM_CONFIG } from '../data/farm-config';
 import Navbar from '../components/ui/Navbar.astro';
 import Footer from '../components/ui/Footer.astro';
 import OrderModal from '../components/contact/OrderModal.astro';
+import FloatingButtons from '../components/ui/FloatingButtons.astro';
 
 interface Props {
   title?: string;
@@ -59,5 +60,6 @@ const schemaOrg = {
 
     <Footer />
     <OrderModal />
+    <FloatingButtons />
   </body>
 </html>

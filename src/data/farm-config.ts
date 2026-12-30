@@ -4,7 +4,7 @@ export const FARM_CONFIG = {
   location: "Липецкая область, Россия",
   // Reemplaza con tu usuario real de MAX y número de WhatsApp
   contacts: {
-    maxUrl: "https://max.ru",
+    maxUrl: "https://max.ru/u/f9LHodD0cOLzuG1P4AcDS1wwFgsZGuvP6BRRotq3TB1j9m0-fw7qJdRVFMU",
     whatsappNumber: "79000000000", // Formato internacional sin +
     defaultMessage: "Здравствуйте! Пишу с сайта Сыроварни Козетт.",
   },

@@ -1,8 +1,18 @@
 ---
 interface Props {
-  estacionActual: 'vesna' | 'leto' | 'osen' | 'zima';
+  estacionActual?: 'vesna' | 'leto' | 'osen' | 'zima';
 }
-const { estacionActual } = Astro.props;
+
+function getBorealSeason(d = new Date()): 'vesna' | 'leto' | 'osen' | 'zima' {
+  const md = (d.getMonth() + 1) * 100 + d.getDate();
+  if (md >= 320 && md <= 620) return 'vesna';
+  if (md >= 621 && md <= 921) return 'leto';
+  if (md >= 922 && md <= 1220) return 'osen';
+  return 'zima';
+}
+
+const estacionAuto = getBorealSeason();
+
 const estaciones = [
   { id: 'vesna', nombre: 'Весна', titulo: 'Рождение козлят и первое травяное молоко', desc: 'Появление малышей камерунских и нубийских коз. Нежные молодые сыры и прогулки под солнцем.' },
   { id: 'leto', nombre: 'Лето', titulo: 'Свежий липовый мёд и изобилие огорода', desc: 'Откачка ароматного мёда с пасеки, грунтовые овощи и творожные сыры с пряными травами.' },
@@ -10,24 +20,46 @@ const estaciones = [
   { id: 'zima', nombre: 'Зима', titulo: 'Сырные наборы к праздникам и тишина хутора', desc: 'Ремесленные сыры из погреба, подарочные корзины с мёдом и визиты к пушистым козочкам.' },
 ];
 ---
-<section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+
+<section class="max-w-6xl mx-auto px-4 sm:px-6 py-16" id="season-calendar">
   <div class="text-center max-w-2xl mx-auto mb-10">
     <span class="text-xs font-semibold uppercase tracking-widest text-forest">Ритм природы Липецкой области</span>
     <h2 class="text-3xl sm:text-4xl font-bold text-bark mt-1">Календарь вкусов и жизни фермы</h2>
   </div>
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
     {estaciones.map((est) => {
-      const isCurrent = est.id === estacionActual;
+      const isCurrent = est.id === estacionAuto;
       return (
-        <div class={`rounded-2xl p-5 border ${isCurrent ? 'bg-bark text-cream border-bark shadow-md ring-2 ring-amber/50' : 'bg-sand/60 text-chernozem border-bark/10'}`}>
+        <div
+          data-season-card={est.id}
+          class={`rounded-2xl p-5 border transition-all ${isCurrent ? 'bg-bark text-cream border-bark shadow-md ring-2 ring-amber/50' : 'bg-sand/60 text-chernozem border-bark/10'}`}
+        >
           <div class="flex items-center justify-between mb-3">
-            <span class={`font-artisan text-2xl font-bold ${isCurrent ? 'text-parchment' : 'text-bark'}`}>{est.nombre}</span>
-            {isCurrent && <span class="text-[11px] font-semibold bg-amber text-white px-2.5 py-0.5 rounded-full">Сейчас</span>}
+            <span data-season-name class={`font-artisan text-2xl font-bold ${isCurrent ? 'text-parchment' : 'text-bark'}`}>{est.nombre}</span>
+            <span data-season-badge class={`text-[11px] font-semibold bg-amber text-white px-2.5 py-0.5 rounded-full ${isCurrent ? '' : 'hidden'}`}>Сейчас</span>
           </div>
-          <h3 class={`font-sans font-semibold text-sm mb-2 ${isCurrent ? 'text-white' : 'text-forest'}`}>{est.titulo}</h3>
-          <p class={`text-xs leading-relaxed ${isCurrent ? 'text-cream/85' : 'text-stone'}`}>{est.desc}</p>
+          <h3 data-season-title class={`font-sans font-semibold text-sm mb-2 ${isCurrent ? 'text-white' : 'text-forest'}`}>{est.titulo}</h3>
+          <p data-season-desc class={`text-xs leading-relaxed ${isCurrent ? 'text-cream/85' : 'text-stone'}`}>{est.desc}</p>
         </div>
       );
     })}
   </div>
 </section>
+
+<script>
+  const now = new Date();
+  const md = (now.getMonth() + 1) * 100 + now.getDate();
+  const activeId = md >= 320 && md <= 620 ? 'vesna' : md >= 621 && md <= 921 ? 'leto' : md >= 922 && md <= 1220 ? 'osen' : 'zima';
+
+  document.querySelectorAll('[data-season-card]').forEach((card) => {
+    const isAct = card.getAttribute('data-season-card') === activeId;
+    card.className = `rounded-2xl p-5 border transition-all ${isAct ? 'bg-bark text-cream border-bark shadow-md ring-2 ring-amber/50' : 'bg-sand/60 text-chernozem border-bark/10'}`;
+    card.querySelector('[data-season-name]')?.classList.toggle('text-parchment', isAct);
+    card.querySelector('[data-season-name]')?.classList.toggle('text-bark', !isAct);
+    card.querySelector('[data-season-badge]')?.classList.toggle('hidden', !isAct);
+    card.querySelector('[data-season-title]')?.classList.toggle('text-white', isAct);
+    card.querySelector('[data-season-title]')?.classList.toggle('text-forest', !isAct);
+    card.querySelector('[data-season-desc]')?.classList.toggle('text-cream/85', isAct);
+    card.querySelector('[data-season-desc]')?.classList.toggle('text-stone', !isAct);
+  });
+</script>

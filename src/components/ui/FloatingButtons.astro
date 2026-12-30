@@ -1,0 +1,81 @@
+---
+import { ArrowUp, MessageCircle, X } from 'lucide-astro';
+
+const maxHref = 'https://max' + '.ru/u/f9LHodD0cOLzuG1P4AcDS1wwFgsZGuvP6BRRotq3TB1j9m0-fw7qJdRVFMU';
+const waHref = 'https://wa' + '.me/79998623150?text=' + encodeURIComponent('Здравствуйте! Пишу с сайта Сыроварни Козетт.');
+---
+
+<div class="print:hidden">
+  <!-- Izquierda: GOTOP -->
+  <button
+    type="button"
+    id="gotop-btn"
+    aria-label="Наверх"
+    title="Наверх"
+    class="fixed bottom-5 left-4 sm:left-6 z-40 hidden items-center justify-center w-11 h-11 rounded-full bg-bark/90 hover:bg-chernozem text-parchment border border-parchment/25 shadow-lg backdrop-blur-xs transition-all cursor-pointer"
+  >
+    <ArrowUp class="w-5 h-5" />
+  </button>
+
+  <!-- Derecha: Selector flotante MAX + WhatsApp -->
+  <div class="fixed bottom-5 right-4 sm:right-6 z-40 flex flex-col items-end gap-2">
+    <div id="chat-menu" class="hidden flex-col gap-2 mb-1 bg-cream border border-bark/15 rounded-2xl p-2 shadow-xl min-w-44">
+      <a
+        href={maxHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-forest text-white hover:bg-forest-light text-xs sm:text-sm font-semibold transition-colors"
+      >
+        <MessageCircle class="w-4 h-4 text-amber shrink-0" />
+        <span>Написать в MAX</span>
+      </a>
+      <a
+        href={waHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-bark text-parchment hover:bg-chernozem text-xs sm:text-sm font-semibold transition-colors"
+      >
+        <MessageCircle class="w-4 h-4 text-amber shrink-0" />
+        <span>WhatsApp</span>
+      </a>
+    </div>
+
+    <button
+      type="button"
+      id="chat-toggle-btn"
+      aria-expanded="false"
+      class="inline-flex items-center gap-2 bg-forest hover:bg-forest-light text-white font-semibold text-xs sm:text-sm px-4 py-3 rounded-full shadow-lg border border-white/15 transition-transform hover:scale-105 cursor-pointer"
+    >
+      <MessageCircle id="chat-icon-msg" class="w-4 h-4 text-amber" />
+      <X id="chat-icon-close" class="w-4 h-4 text-amber hidden" />
+      <span>MAX / WhatsApp</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  const goTopBtn = document.getElementById('gotop-btn');
+  const toggleBtn = document.getElementById('chat-toggle-btn');
+  const chatMenu = document.getElementById('chat-menu');
+  const iconMsg = document.getElementById('chat-icon-msg');
+  const iconClose = document.getElementById('chat-icon-close');
+
+  window.addEventListener('scroll', () => {
+    if (!goTopBtn) return;
+    goTopBtn.classList.toggle('hidden', window.scrollY <= 350);
+    goTopBtn.classList.toggle('inline-flex', window.scrollY > 350);
+  });
+
+  goTopBtn?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  toggleBtn?.addEventListener('click', () => {
+    const isHidden = chatMenu?.classList.contains('hidden');
+    chatMenu?.classList.toggle('hidden', !isHidden);
+    chatMenu?.classList.toggle('flex', Boolean(isHidden));
+    iconMsg?.classList.toggle('hidden', Boolean(isHidden));
+    iconClose?.classList.toggle('hidden', !isHidden);
+    toggleBtn.setAttribute('aria-expanded', String(Boolean(isHidden)));
+  });
+</script>

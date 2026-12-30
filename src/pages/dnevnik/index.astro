@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ArrowLeft, Calendar } from 'lucide-astro';
+
+const base = import.meta.env.BASE_URL;
+const entries = (await getCollection('diario')).sort(
+  (a, b) => new Date(b.data.fecha).getTime() - new Date(a.data.fecha).getTime()
+);
+const fmtDate = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<BaseLayout title="Дневник фермы — Сыроварня Козетт">
+  <header class="bg-bark text-cream py-10 px-4 sm:px-6">
+    <div class="max-w-4xl mx-auto">
+      <a href={`${base}/`} class="inline-flex items-center gap-2 text-sm text-parchment hover:text-amber">
+        <ArrowLeft class="w-4 h-4" /> На главную фермы
+      </a>
+      <span class="block text-xs font-semibold uppercase tracking-widest text-amber mt-6">Хроника нашей жизни в Липецкой области</span>
+      <h1 class="text-3xl sm:text-5xl font-bold text-parchment mt-2">Дневник фермы</h1>
+      <p class="text-sm sm:text-base text-cream/85 mt-2">Новости козьего двора, пасеки, огорода и сыроварни — день за днём.</p>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+    {entries.map((item) => (
+      <article class="bg-sand/80 border border-bark/15 rounded-2xl p-6 space-y-4 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-semibold text-forest bg-forest/10 px-3 py-1 rounded-full">{item.data.etiqueta}</span>
+          <span class="text-stone inline-flex items-center gap-1.5"><Calendar class="w-3.5 h-3.5" /> {fmtDate(item.data.fecha)}</span>
+        </div>
+        {item.data.titulo && <h2 class="text-2xl font-bold text-bark">{item.data.titulo}</h2>}
+        <p class="text-sm sm:text-base text-chernozem leading-relaxed">{item.body}</p>
+        {item.data.imagenes && item.data.imagenes.length > 0 && (
+          <div class={`grid gap-3 pt-2 ${item.data.imagenes.length > 1 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
+            {item.data.imagenes.map((img) => (
+              <img src={`${base}/${img}`} alt={item.data.titulo || item.data.etiqueta} class="w-full h-64 object-cover rounded-xl border border-bark/10" loading="lazy" />
+            ))}
+          </div>
+        )}
+      </article>
+    ))}
+  </main>
+</BaseLayout>

@@ -22,6 +22,7 @@ import { Wrench, Download, Copy, Sparkles } from 'lucide-astro';
       <button type="button" data-tab="rec" class="tab-btn bg-sand text-bark px-4 py-2 rounded-xl text-sm font-medium border border-bark/10 cursor-pointer">🥖 Новый рецепт</button>
       <button type="button" data-tab="vis" class="tab-btn bg-sand text-bark px-4 py-2 rounded-xl text-sm font-medium border border-bark/10 cursor-pointer">🌿 Маршрут визита</button>
       <button type="button" data-tab="hoy" class="tab-btn bg-sand text-bark px-4 py-2 rounded-xl text-sm font-medium border border-bark/10 cursor-pointer">📋 Живая доска (hoy.json)</button>
+      <button type="button" data-tab="dia" class="tab-btn bg-sand text-bark px-4 py-2 rounded-xl text-sm font-medium border border-bark/10 cursor-pointer">📓 Запись в дневник</button>
     </div>
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <div class="lg:col-span-7 bg-sand/80 border border-bark/15 rounded-2xl p-6">
@@ -107,6 +108,19 @@ import { Wrench, Download, Copy, Sparkles } from 'lucide-astro';
           </div>
         </div>
 
+        <div id="form-dia" class="tab-panel hidden space-y-3">
+          <h2 class="text-xl font-bold text-bark">Новая запись в дневник (src/content/diario/)</h2>
+          <div class="grid grid-cols-2 gap-3">
+            <input id="d-date" type="date" class="bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm" />
+            <select id="d-tag" class="bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm">
+              <option>Козий двор</option><option>Пасека Бакфаст</option><option>Огород и земля</option><option>Сыроварня</option>
+            </select>
+          </div>
+          <input id="d-title" placeholder="Короткий заголовок (напр. Рождение козлят)" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2.5 text-sm" />
+          <textarea id="d-text" rows="3" placeholder="Что произошло сегодня на ферме (2–4 предложения)..." class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2 text-sm"></textarea>
+          <textarea id="d-imgs" rows="2" placeholder="Пути к фото по 1 на строку (напр. images/diario/foto1.jpg)" class="w-full bg-cream border border-bark/20 rounded-xl px-3.5 py-2 text-xs"></textarea>
+        </div>
+
         <button type="button" id="gen-file-btn" class="mt-5 w-full bg-forest hover:bg-forest-light text-white font-medium py-3 rounded-xl cursor-pointer">
           Сгенерировать готовый файл
         </button>
@@ -135,6 +149,7 @@ import { Wrench, Download, Copy, Sparkles } from 'lucide-astro';
     rec: 'src/content/recetas/',
     vis: 'src/content/visitas/',
     hoy: 'src/content/estado/hoy.json',
+    dia: 'src/content/diario/',
   };
 
   document.querySelectorAll('.tab-btn').forEach((btn) => {
@@ -162,7 +177,7 @@ import { Wrench, Download, Copy, Sparkles } from 'lucide-astro';
       out = `---\nnombre: "${val('h-name')}"\nzona: "${val('h-zona')}"\nrazaOTipo: "${val('h-race')}"\nedadODato: "${val('h-age')}"\ncaracter: "${val('h-char')}"\nfavorito: "${val('h-fav')}"\nimage: "${val('h-img')}"\norden: 10\n---\n${val('h-desc')}\n`;
     } else if (activeTab === 'rec') {
       fileName = `retsept-${stamp}.md`;
-      out = `---\ntitle: "${val('r-title')}"\ncategoriaSlug: "${val('r-cat')}"\ntiempo: "${val('r-time')}"\nporciones: "${val('r-port')}"\nimage: "${val('r-img')}"\nexcerpt: "${val('r-title')}"\ningredientesGranja:\n${lines('r-farm') || '  - "Сыр Сыроварни Козетт"'}\ningredientesBase:\n${lines('r-base') || '  - "Мука, соль"'}\norden: 10\n---\n${val('r-body')}\n`;
+      out = `---\ntitle: "${val('r-title')}"\nsubtituloCinta: "Домашняя кухня • Сыроварня Козетт"\ncategoriaSlug: "${val('r-cat')}"\ntiempo: "${val('r-time')}"\nporciones: "${val('r-port')}"\nimage: "${val('r-img')}"\nexcerpt: "${val('r-title')}"\ningredientesGranja:\n${lines('r-farm') || '  - "Сыр Сыроварни Козетт"'}\ningredientesBase:\n${lines('r-base') || '  - "Мука, соль"'}\norden: 70\n---\n${val('r-body')}\n`;
     } else if (activeTab === 'vis') {
       fileName = `vizit-${stamp}.md`;
       out = `---\ntitle: "${val('v-title')}"\nduracion: "${val('v-dur')}"\nidealPara: "${val('v-for')}"\nprecio: "${val('v-price')}"\nincluye:\n${lines('v-inc') || '  - "Прогулка и фото с козами"'}\ndestacado: "${val('v-note')}"\norden: 10\n---\n${val('v-title')}\n`;
@@ -178,6 +193,11 @@ import { Wrench, Download, Copy, Sparkles } from 'lucide-astro';
         return { queso, diasActuales: Number(d1), diasTotales: Number(d2), listoFecha: rest === 0 ? 'Готов к выдаче!' : `Готовность: через ${rest} дн.`, notas };
       });
       out = JSON.stringify({ semanaTexto: val('y-week'), mensajePrincipal: val('y-msg'), estacionActual: val('y-season'), loteActivo: lotes, maduracionBodega: bodega }, null, 2);
+    } else if (activeTab === 'dia') {
+      const fDate = val('d-date') || new Date().toISOString().slice(0, 10);
+      fileName = `${fDate}-zapis-${stamp}.md`;
+      const imgsYaml = lines('d-imgs') || '  - "images/diario/foto.jpg"';
+      out = `---\nfecha: "${fDate}"\netiqueta: "${val('d-tag')}"\ntitulo: "${val('d-title')}"\nimagenes:\n${imgsYaml}\n---\n${val('d-text')}\n`;
     }
     document.getElementById('code-output')!.textContent = out;
   });
@@ -193,4 +213,7 @@ import { Wrench, Download, Copy, Sparkles } from 'lucide-astro';
     a.download = fileName;
     a.click();
   });
+
+  const dIn = document.getElementById('d-date') as HTMLInputElement;
+  if (dIn) dIn.value = new Date().toISOString().slice(0, 10);
 </script>

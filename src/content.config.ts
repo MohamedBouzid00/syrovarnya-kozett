@@ -126,4 +126,15 @@ const habitantes = defineCollection({
   }),
 });
 
-export const collections = { estado, productos, visitas, blog, faq, categoriasRecetas, recetas, habitantes };
+
+const diario = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/diario' }),
+  schema: z.object({
+    fecha: z.string(),
+    etiqueta: z.string(),
+    titulo: z.string().optional(),
+    imagenes: z.array(z.string()).optional(),
+  }),
+});
+
+export const collections = { estado, productos, visitas, blog, faq, categoriasRecetas, recetas, habitantes, diario };
